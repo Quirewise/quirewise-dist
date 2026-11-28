@@ -1,0 +1,35 @@
+"""Quirewise document conversion toolkit for Python.
+
+The package bundles the platform native library; the public functions mirror
+the CLI verbs: :func:`read` (IR v1 / text), :func:`metadata`, and
+:func:`convert`.
+
+```python
+import quirewise
+document = quirewise.read("input.md")
+quirewise.convert("input.md", "output.pdf")
+print(quirewise.providers()["providers"][0]["id"])
+```
+"""
+
+from ._native import (
+    QuirewiseError,
+    api_version,
+    convert,
+    metadata,
+    providers,
+    read,
+    version,
+)
+
+__all__ = [
+    "QuirewiseError",
+    "api_version",
+    "convert",
+    "metadata",
+    "providers",
+    "read",
+    "version",
+]
+
+__version__ = version()

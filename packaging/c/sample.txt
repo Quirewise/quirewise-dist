@@ -1,0 +1,2 @@
+Quirewise release sample.
+Second line for the C API smoke test.

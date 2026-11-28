@@ -1,0 +1,297 @@
+{
+  "product": "quirewise",
+  "flavor": "full",
+  "native_packages": [
+    "quirewise-core",
+    "quirewise-txt",
+    "quirewise-pdf",
+    "quirewise-office",
+    "quirewise-ebook",
+    "quirewise-cli"
+  ],
+  "package_count": 20,
+  "bridge_packages": [
+    "quirewise-archive",
+    "quirewise-audio",
+    "quirewise-comic",
+    "quirewise-data",
+    "quirewise-ebook-extras",
+    "quirewise-image",
+    "quirewise-office-extras",
+    "quirewise-page",
+    "quirewise-spreadsheet",
+    "quirewise-subtitle",
+    "quirewise-text",
+    "quirewise-vector"
+  ],
+  "bridge_count": 12,
+  "vendored_build_packages": [
+    "quirewise-archive",
+    "quirewise-audio",
+    "quirewise-comic",
+    "quirewise-data",
+    "quirewise-ebook-extras",
+    "quirewise-image",
+    "quirewise-office-extras",
+    "quirewise-page",
+    "quirewise-spreadsheet",
+    "quirewise-subtitle",
+    "quirewise-text",
+    "quirewise-vector"
+  ],
+  "in_tree_packages": [
+    "quirewise-xps"
+  ],
+  "full_package_count": 19,
+  "symbol_prefixing": [
+    "quirewise-data",
+    "quirewise-ebook-extras",
+    "quirewise-office-extras",
+    "quirewise-spreadsheet",
+    "quirewise-vector"
+  ],
+  "legacy_archives": {
+    "quirewise_charset": true,
+    "quirewise_data": true,
+    "quirewise_document": true,
+    "quirewise_spreadsheet": true,
+    "quirewise_subtitle": true,
+    "quirewise_vector": true
+  },
+  "missing_archives": [],
+  "vendor_sources_present": [
+    "quirewise-archive",
+    "quirewise-audio",
+    "quirewise-comic",
+    "quirewise-data",
+    "quirewise-image",
+    "quirewise-page",
+    "quirewise-spreadsheet",
+    "quirewise-subtitle",
+    "quirewise-text",
+    "quirewise-vector"
+  ],
+  "vendor_sources_missing": [
+    "quirewise-ebook-extras",
+    "quirewise-office-extras"
+  ],
+  "blockers": [
+    "bridge CMake imports .tmp/v03-install static archives",
+    "five packages rewrite symbols with objcopy/prefixing",
+    "v0.3 sources are present under legacy/ but not vendored into the build tree"
+  ],
+  "packages": [
+    {
+      "package": "quirewise-archive",
+      "bridge": true,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [
+        "src\\legacy_archive_bridge.c"
+      ],
+      "vendored_sources": true,
+      "vendored_build": true
+    },
+    {
+      "package": "quirewise-audio",
+      "bridge": true,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [
+        "src\\legacy_audio_bridge.c"
+      ],
+      "vendored_sources": true,
+      "vendored_build": true
+    },
+    {
+      "package": "quirewise-cli",
+      "bridge": false,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [],
+      "vendored_sources": false
+    },
+    {
+      "package": "quirewise-comic",
+      "bridge": true,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [
+        "src\\legacy_comic_bridge.c"
+      ],
+      "vendored_sources": true,
+      "vendored_build": true
+    },
+    {
+      "package": "quirewise-conformance",
+      "bridge": false,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [],
+      "vendored_sources": false
+    },
+    {
+      "package": "quirewise-core",
+      "bridge": false,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [],
+      "vendored_sources": false
+    },
+    {
+      "package": "quirewise-data",
+      "bridge": true,
+      "legacy_archives": [
+        "quirewise_charset",
+        "quirewise_data"
+      ],
+      "symbol_prefixing": true,
+      "bridge_sources": [
+        "src\\legacy_data_bridge.c"
+      ],
+      "vendored_sources": true,
+      "vendored_build": true
+    },
+    {
+      "package": "quirewise-ebook",
+      "bridge": false,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [],
+      "vendored_sources": true
+    },
+    {
+      "package": "quirewise-ebook-extras",
+      "bridge": true,
+      "legacy_archives": [
+        "quirewise_data"
+      ],
+      "symbol_prefixing": true,
+      "bridge_sources": [
+        "src\\legacy_ebook_extras_bridge.c"
+      ],
+      "vendored_sources": false,
+      "vendored_build": true
+    },
+    {
+      "package": "quirewise-image",
+      "bridge": true,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [
+        "src\\legacy_image_bridge.c"
+      ],
+      "vendored_sources": true,
+      "vendored_build": true
+    },
+    {
+      "package": "quirewise-office",
+      "bridge": false,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [],
+      "vendored_sources": false
+    },
+    {
+      "package": "quirewise-office-extras",
+      "bridge": true,
+      "legacy_archives": [
+        "quirewise_data",
+        "quirewise_document"
+      ],
+      "symbol_prefixing": true,
+      "bridge_sources": [
+        "src\\legacy_office_extras_bridge.c"
+      ],
+      "vendored_sources": false,
+      "vendored_build": true
+    },
+    {
+      "package": "quirewise-page",
+      "bridge": true,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [
+        "src\\legacy_page_bridge.c"
+      ],
+      "vendored_sources": true,
+      "vendored_build": true
+    },
+    {
+      "package": "quirewise-pdf",
+      "bridge": false,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [],
+      "vendored_sources": false
+    },
+    {
+      "package": "quirewise-spreadsheet",
+      "bridge": true,
+      "legacy_archives": [
+        "quirewise_data",
+        "quirewise_spreadsheet"
+      ],
+      "symbol_prefixing": true,
+      "bridge_sources": [
+        "src\\legacy_spreadsheet_bridge.c"
+      ],
+      "vendored_sources": true,
+      "vendored_build": true
+    },
+    {
+      "package": "quirewise-subtitle",
+      "bridge": true,
+      "legacy_archives": [
+        "quirewise_subtitle"
+      ],
+      "symbol_prefixing": false,
+      "bridge_sources": [
+        "src\\legacy_subtitle_bridge.c"
+      ],
+      "vendored_sources": true,
+      "vendored_build": true
+    },
+    {
+      "package": "quirewise-text",
+      "bridge": true,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [
+        "src\\legacy_text_bridge.c"
+      ],
+      "vendored_sources": true,
+      "vendored_build": true
+    },
+    {
+      "package": "quirewise-txt",
+      "bridge": false,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [],
+      "vendored_sources": false
+    },
+    {
+      "package": "quirewise-vector",
+      "bridge": true,
+      "legacy_archives": [
+        "quirewise_data",
+        "quirewise_vector"
+      ],
+      "symbol_prefixing": true,
+      "bridge_sources": [
+        "src\\legacy_vector_bridge.c"
+      ],
+      "vendored_sources": true,
+      "vendored_build": true
+    },
+    {
+      "package": "quirewise-xps",
+      "bridge": false,
+      "legacy_archives": [],
+      "symbol_prefixing": false,
+      "bridge_sources": [],
+      "vendored_sources": false
+    }
+  ]
+}

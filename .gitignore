@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Superbuild and staging
+.dist-build/
+dist/
+build/install/
+build/python-stage/
+build/zig-stage/
+build/merge/
+
+# Zig
+.zig-cache/
+zig-out/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated native payloads
+packaging/python/src/quirewise/_native/
+packaging/zig/lib/
+packaging/zig/include/*
+!packaging/zig/include/quirewise_capi.h
+
+
+# Python build byproducts
+packaging/python/build/
+*.egg-info/
+
+
+# Vendored build install
+vendor/v03/install/
+
+
+# Flavor build trees
+.dist-build*/
+

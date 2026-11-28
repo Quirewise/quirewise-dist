@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quirewise"
+version = "0.5.0"
+description = "Quirewise document conversion toolkit (CLI bindings for Python)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Quirewise" }]
+keywords = ["documents", "conversion", "pdf", "docx", "epub", "markdown"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: C",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing",
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+quirewise = ["_native/*", "py.typed"]

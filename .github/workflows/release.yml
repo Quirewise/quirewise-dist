@@ -1,0 +1,86 @@
+name: release-build
+
+# Native builds always run. Full builds run when WORKSPACE_TOKEN can check out
+# the private quirewise-pdg package. No GitHub Release is created here.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      WORKSPACE_TOKEN: ${{ secrets.WORKSPACE_TOKEN }}
+      OWNER: ${{ github.repository_owner }}
+      HAS_TOKEN: ${{ secrets.WORKSPACE_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade build wheel "setuptools>=68"
+          choco install ninja -y --no-progress
+
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+
+      - name: Checkout workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          clone_repo() {
+            repo="$1"
+            dest="$2"
+            if [ -d "$dest" ]; then return 0; fi
+            if [ -n "${WORKSPACE_TOKEN:-}" ]; then
+              if git clone --depth 1 "https://x-access-token:${WORKSPACE_TOKEN}@github.com/${OWNER}/${repo}.git" "$dest"; then
+                return 0
+              fi
+              rm -rf "$dest"
+            fi
+            if git clone --depth 1 "https://github.com/${OWNER}/${repo}.git" "$dest"; then
+              return 0
+            fi
+            echo "warning: cannot clone ${repo}; skipping it" >&2
+            rm -rf "$dest"
+            return 0
+          }
+          clone_repo quirewise-workspace ../Quirewise
+          mkdir -p ../Quirewise/libraries
+          for repo in quirewise-core quirewise-base quirewise-txt quirewise-pdf \
+                      quirewise-office quirewise-ebook quirewise-image quirewise-page quirewise-pdg \
+                      quirewise-archive quirewise-data quirewise-vector quirewise-media \
+                      quirewise-xps quirewise-cli quirewise-conformance; do
+            clone_repo "${repo}" "../Quirewise/libraries/${repo}"
+          done
+
+      - name: Build native flavor
+        run: python tools/build_release.py --workspace ..\Quirewise --flavor native --skip-tests
+
+      - name: Build full flavor
+        if: env.HAS_TOKEN == 'true'
+        run: python tools/build_release.py --workspace ..\Quirewise --flavor full --skip-tests
+
+      - name: Verify native
+        run: python tools/verify_release.py --artifacts dist\0.5.0\win-x64
+
+      - name: Verify full
+        if: env.HAS_TOKEN == 'true'
+        run: python tools/verify_release.py --artifacts dist\0.5.0\win-x64\full
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quirewise-release
+          path: dist/
