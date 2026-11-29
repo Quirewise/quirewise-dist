@@ -19,8 +19,14 @@ absorbed source packages. The package inventory is in
 
 ## Status
 
-- Local repository: **no remote is configured yet.** Publishing is a dry-run
-  step until the hosting target is chosen.
+- Remote: **`https://github.com/Quirewise/quirewise-dist`**. The `release-build`
+  CI workflow builds and verifies the native flavor (full when
+  `WORKSPACE_TOKEN` is present). No GitHub Release is created and no artifact is
+  uploaded without owner approval.
+- `VERSION` is **0.5.0**. The source workspace has since completed the v0.6–v0.8
+  milestones, so the committed release scripts and the local `dist/0.5.0`
+  payload describe the 0.5.0 baseline; packaging a newer milestone requires a
+  version decision.
 - Supported build host: the platform where the source workspace is developed
   (Windows x64 + MinGW today). The scripts are written to be portable but the
   Linux/macOS artifacts have not been produced yet.
