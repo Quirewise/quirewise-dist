@@ -19,7 +19,9 @@
 #  include "quirewise/image/image.h"
 #  include "quirewise/office_extras/office_extras.h"
 #  include "quirewise/page/page.h"
-#  include "quirewise/pdg/provider.h"
+#  ifndef QWC_NO_PDG
+#    include "quirewise/pdg/provider.h"
+#  endif
 #  include "quirewise/spreadsheet/spreadsheet.h"
 #  include "quirewise/subtitle/subtitle.h"
 #  include "quirewise/text/text.h"
@@ -106,7 +108,9 @@ static int qwc_register(void) {
         quirewise_comic_register(&error) != QW_STATUS_OK ||
         quirewise_archive_register(&error) != QW_STATUS_OK ||
         quirewise_page_register(&error) != QW_STATUS_OK ||
+#ifndef QWC_NO_PDG
         quirewise_pdg_register(&error) != QW_STATUS_OK ||
+#endif
         quirewise_vector_register(&error) != QW_STATUS_OK ||
         quirewise_audio_register(&error) != QW_STATUS_OK ||
         quirewise_spreadsheet_register(&error) != QW_STATUS_OK ||

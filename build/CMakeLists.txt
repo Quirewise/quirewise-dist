@@ -54,7 +54,11 @@ qw_add_package(EBOOK quirewise-ebook)
 
 if(QUIREWISE_FLAVOR STREQUAL "full")
     qw_add_package(PAGE quirewise-page)
-    qw_add_package(PDG quirewise-pdg)
+    if(EXISTS "${QUIREWISE_WORKSPACE}/libraries/quirewise-pdg/CMakeLists.txt")
+        qw_add_package(PDG quirewise-pdg)
+    else()
+        message(STATUS "quirewise-pdg is not available; full flavor builds without PDG/PDZ")
+    endif()
     qw_add_package(VECTOR quirewise-vector)
     qw_add_package(MEDIA quirewise-media)
     qw_add_package(XPS quirewise-xps)
@@ -77,8 +81,13 @@ set(QW_CAPI_DEFINITIONS QWC_BUILD_DLL=1)
 if(QUIREWISE_FLAVOR STREQUAL "full")
     list(APPEND QW_CAPI_LIBS
         Quirewise::Image Quirewise::Media Quirewise::Data
-        Quirewise::Archive Quirewise::Page Quirewise::Pdg Quirewise::Vector
+        Quirewise::Archive Quirewise::Page Quirewise::Vector
         Quirewise::Xps)
+    if(TARGET Quirewise::Pdg)
+        list(APPEND QW_CAPI_LIBS Quirewise::Pdg)
+    else()
+        list(APPEND QW_CAPI_DEFINITIONS QWC_NO_PDG=1)
+    endif()
     list(APPEND QW_CAPI_DEFINITIONS QWC_FULL=1)
 endif()
 
