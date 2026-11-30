@@ -19,53 +19,62 @@ absorbed source packages. The package inventory is in
 
 ## Status
 
-- Remote: **`https://github.com/Quirewise/quirewise-dist`**. The `release-build`
-  CI workflow builds and verifies the native flavor (full when
-  `WORKSPACE_TOKEN` is present). No GitHub Release is created and no artifact is
-  uploaded without owner approval.
-- `VERSION` is **0.5.0**. The source workspace has since completed the v0.6–v0.8
-  milestones, so the committed release scripts and the local `dist/0.5.0`
-  payload describe the 0.5.0 baseline; packaging a newer milestone requires a
-  version decision.
-- Supported build host: the platform where the source workspace is developed
-  (Windows x64 + MinGW today). The scripts are written to be portable but the
-  Linux/macOS artifacts have not been produced yet.
+- Remote: **`https://github.com/Quirewise/quirewise-dist`**. `release-build`
+  builds native/full artifacts on Windows; `zig-release` cross-compiles the
+  native CLI for Linux x86_64/aarch64/armv7/riscv64, Windows x86_64/aarch64 and
+  macOS x86_64, and creates the GitHub Release on a `v*` tag.
+- `VERSION` is **0.8.0**. Native CLI builds use Zig 0.16 as the C compiler
+  (`zig cc`), so no host C toolchain is required for the cross targets. The full
+  55-provider flavor is built for Windows x64 with the private PDG package.
+- The Windows x64 native/full payloads (CLI, C SDK, Python wheel, Zig package)
+  are reproducible on a Windows host; the cross matrix ships CLI zips.
 
 ## Prerequisites
 
-- CMake ≥ 3.21, Ninja, a C11 compiler (MinGW-w64 gcc or MSVC), Python ≥ 3.9
-  with `build` and `wheel`, and Zig 0.16 for the Zig package.
-- `ar` (binutils) for the merged Zig archive; CMake, Python and Zig otherwise.
+- CMake ≥ 3.21, Ninja, Python ≥ 3.9 with `build` and `wheel`, and Zig 0.16.
+- Zig is the C compiler for release builds (`--zig-target`); a host
+  `ar` is only needed for the merged Zig archive.
 - A Quirewise source workspace with the 16 absorbed packages (no legacy tree,
-  no vendor directory).
+  no vendor directory). The full flavor additionally needs `quirewise-pdg`.
 
 ## Build
 
 ```powershell
-python tools/build_release.py --workspace ..\Quirewise
+python tools/build_release.py --workspace ..\Quirewise --zig-target x86_64-windows-gnu --platform win-x64
 ```
 
 Outputs land in `dist/<version>/<platform>/`. Full flavor (55 providers) is an
 optional separate directory:
 
 ```powershell
-python tools/build_release.py --flavor full --build-dir .dist-build-full
+python tools/build_release.py --workspace ..\Quirewise --flavor full `
+  --zig-target x86_64-windows-gnu --platform win-x64 --build-dir .dist-build-full
 # -> dist/<version>/<platform>/full/
+```
+
+Cross-compiled CLI-only builds (used by the CI matrix):
+
+```powershell
+python tools/build_release.py --workspace ..\Quirewise --flavor native `
+  --zig-target x86_64-linux-musl --platform linux-x64 --cli-only --skip-tests
 ```
 
 Useful flags:
 
 ```powershell
---skip-tests     # skip CTest (not recommended)
---skip-python    # skip the wheel
---skip-zig       # skip the Zig package
---build-dir DIR  # build tree (default .dist-build)
+--zig-target TARGET  # Zig triple, e.g. aarch64-windows-gnu
+--platform NAME      # artifact tag, e.g. win-arm64
+--cli-only           # build/package only the CLI zip
+--skip-tests         # skip CTest (cross targets skip automatically)
+--skip-python        # skip the wheel
+--skip-zig           # skip the Zig package
+--build-dir DIR      # build tree (default .dist-build)
 ```
 
 ## Verify
 
 ```powershell
-python tools/verify_release.py --artifacts dist\0.5.0\win-x64
+python tools/verify_release.py --artifacts dist\0.8.0\win-x64
 ```
 
 The verifier treats each artifact as a user would: it runs the CLI, builds the
@@ -75,7 +84,7 @@ environment and runs `zig build test`.
 ## Publish (dry-run)
 
 ```powershell
-python tools/publish.py --artifacts dist\0.5.0\win-x64 --dry-run
+python tools/publish.py --artifacts dist\0.8.0\win-x64 --dry-run
 ```
 
 It validates `manifest.json`/`SHA256SUMS`, then writes `publish-plan.json`

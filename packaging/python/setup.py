@@ -1,5 +1,7 @@
 """Setuptools hooks that force a platform wheel for the bundled native library."""
 
+import os
+
 from setuptools import setup
 
 try:  # setuptools >= 70 vendors the command
@@ -16,6 +18,7 @@ class bdist_wheel(_bdist_wheel):
 
     def get_tag(self):
         _python, _abi, platform = super().get_tag()
+        platform = os.environ.get("QUIREWISE_WHEEL_PLATFORM", platform)
         return "py3", "none", platform
 
 

@@ -1,0 +1,170 @@
+name: zig-release
+
+# Native-flavor CLI builds cross-compiled with Zig, one artifact per target.
+# A pushed v* tag additionally creates a GitHub Release from the collected
+# artifacts. The full 55-provider flavor is built separately (private PDG).
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  ZIG_VERSION: "0.16.0"
+
+jobs:
+  cli-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { zig: x86_64-linux-musl, platform: linux-x64 }
+          - { zig: aarch64-linux-musl, platform: linux-arm64 }
+          - { zig: arm-linux-musleabihf, platform: linux-armv7 }
+          - { zig: riscv64-linux-musl, platform: linux-riscv64 }
+          - { zig: x86_64-windows-gnu, platform: win-x64 }
+          - { zig: aarch64-windows-gnu, platform: win-arm64 }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: ${{ env.ZIG_VERSION }}
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build file
+
+      - name: Checkout workspace
+        run: |
+          set -euo pipefail
+          clone_repo() {
+            repo="$1"
+            dest="$2"
+            if [ -d "$dest" ]; then return 0; fi
+            if git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY_OWNER}/${repo}.git" "$dest"; then
+              return 0
+            fi
+            echo "warning: cannot clone ${repo}" >&2
+            rm -rf "$dest"
+            return 0
+          }
+          clone_repo quirewise-workspace ../Quirewise
+          mkdir -p ../Quirewise/libraries
+          for repo in quirewise-core quirewise-base quirewise-txt quirewise-pdf \
+                      quirewise-office quirewise-ebook quirewise-image quirewise-page \
+                      quirewise-archive quirewise-data quirewise-vector quirewise-media \
+                      quirewise-xps quirewise-cli quirewise-conformance; do
+            clone_repo "${repo}" "../Quirewise/libraries/${repo}"
+          done
+
+      - name: Build Zig CLI (${{ matrix.platform }})
+        run: |
+          python tools/build_release.py \
+            --workspace ../Quirewise \
+            --flavor native \
+            --zig-target "${{ matrix.zig }}" \
+            --platform "${{ matrix.platform }}" \
+            --cli-only --skip-tests \
+            --out "artifacts/${{ matrix.platform }}"
+          file "artifacts/${{ matrix.platform }}/cli/"*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-${{ matrix.platform }}
+          path: artifacts/${{ matrix.platform }}
+          if-no-files-found: error
+
+  cli-macos:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { zig: x86_64-macos, platform: macos-x64 }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: ${{ env.ZIG_VERSION }}
+
+      - name: Install build tools
+        run: brew install ninja
+
+      - name: Checkout workspace
+        run: |
+          set -euo pipefail
+          clone_repo() {
+            repo="$1"
+            dest="$2"
+            if [ -d "$dest" ]; then return 0; fi
+            if git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY_OWNER}/${repo}.git" "$dest"; then
+              return 0
+            fi
+            echo "warning: cannot clone ${repo}" >&2
+            rm -rf "$dest"
+            return 0
+          }
+          clone_repo quirewise-workspace ../Quirewise
+          mkdir -p ../Quirewise/libraries
+          for repo in quirewise-core quirewise-base quirewise-txt quirewise-pdf \
+                      quirewise-office quirewise-ebook quirewise-image quirewise-page \
+                      quirewise-archive quirewise-data quirewise-vector quirewise-media \
+                      quirewise-xps quirewise-cli quirewise-conformance; do
+            clone_repo "${repo}" "../Quirewise/libraries/${repo}"
+          done
+
+      - name: Build Zig CLI (${{ matrix.platform }})
+        run: |
+          python tools/build_release.py \
+            --workspace ../Quirewise \
+            --flavor native \
+            --zig-target "${{ matrix.zig }}" \
+            --platform "${{ matrix.platform }}" \
+            --cli-only --skip-tests \
+            --out "artifacts/${{ matrix.platform }}"
+          file "artifacts/${{ matrix.platform }}/cli/"*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-${{ matrix.platform }}
+          path: artifacts/${{ matrix.platform }}
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [cli-matrix, cli-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cli-*
+          path: artifacts
+
+      - name: List release assets
+        run: find artifacts -type f | sort
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Quirewise ${{ github.ref_name }}
+          generate_release_notes: true
+          files: artifacts/**/*.zip
+          fail_on_unmatched_files: true
