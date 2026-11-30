@@ -67,18 +67,28 @@ jobs:
           done
 
       - name: Build native flavor
-        run: python tools/build_release.py --workspace ..\Quirewise --flavor native --skip-tests
+        run: |
+          python tools/build_release.py --workspace ..\Quirewise --flavor native `
+            --zig-target x86_64-windows-gnu --platform win-x64 --skip-tests
 
       - name: Build full flavor
         if: env.HAS_TOKEN == 'true'
-        run: python tools/build_release.py --workspace ..\Quirewise --flavor full --skip-tests
+        run: |
+          python tools/build_release.py --workspace ..\Quirewise --flavor full `
+            --zig-target x86_64-windows-gnu --platform win-x64 --skip-tests
 
       - name: Verify native
-        run: python tools/verify_release.py --artifacts dist\0.5.0\win-x64
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          python tools/verify_release.py --artifacts "dist\$version\win-x64"
 
       - name: Verify full
         if: env.HAS_TOKEN == 'true'
-        run: python tools/verify_release.py --artifacts dist\0.5.0\win-x64\full
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          python tools/verify_release.py --artifacts "dist\$version\win-x64\full"
 
       - uses: actions/upload-artifact@v4
         with:
