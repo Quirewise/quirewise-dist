@@ -1,4 +1,4 @@
-# Full flavor（55 providers）
+# Full flavor（63 providers）
 
 > 状态：**完成**。full flavor 由 16 个吸收后的源码包构建；`legacy/v0.3`、
 > `vendor/v03`、桥接包与 objcopy 步骤已全部移除。
@@ -24,7 +24,7 @@ archive, data, vector, media, xps, cli, conformance
 python tools/build_release.py --flavor full --build-dir .dist-build-full
 ```
 
-- 55 providers、111 format ids；
+- 63 providers、157 format ids；
 - C API shim 注册全部 provider；
 - 输出：`dist/<version>/<platform>/full/` 的 CLI / C SDK / Python wheel / Zig。
 
@@ -40,4 +40,4 @@ python tools/build_release.py --flavor full --build-dir .dist-build-full
 
 ## 备注
 
-`build_full_dev.py` 仍可用于开发期 55-provider CLI；它同样只依赖 16 个源码包。
+`build_full_dev.py` 仍可用于开发期 63-provider CLI；它同样只依赖 16 个源码包。

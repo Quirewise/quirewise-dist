@@ -1,7 +1,7 @@
-﻿#!/usr/bin/env python3
-"""Build a developer full-flavor CLI (55 providers) from the source workspace.
+#!/usr/bin/env python3
+"""Build a developer full-flavor CLI (63 providers) from the source workspace.
 
-This is **not** a release flavor. It builds the 55-provider CLI from the
+This is **not** a release flavor. It builds the 63-provider CLI from the
 15 absorbed source packages; no legacy tree or vendored archive is used.
 
 Output:
@@ -80,8 +80,9 @@ def verify_binary(binary: Path, workspace: Path) -> dict:
                                              text=True, encoding="utf-8")
     providers = json.loads(providers_text)
     count = len(providers.get("providers", []))
-    if count != 55:
-        raise SystemExit(f"expected 55 providers, got {count}")
+    expected = 63 if (workspace / "libraries" / "quirewise-pdg").exists() else 62
+    if count != expected:
+        raise SystemExit(f"expected {expected} providers, got {count}")
     fixture = workspace / "libraries" / "quirewise-conformance" / "corpus" / \
         "ci" / "archive" / "sample.zip"
     archive_ok = False
@@ -241,8 +242,9 @@ def main() -> int:
         [str(binary), "--providers"], text=True, encoding="utf-8")
     providers = json.loads(providers_text)
     count = len(providers.get("providers", []))
-    if count != 55:
-        raise SystemExit(f"expected 55 providers, got {count}")
+    expected = 63 if (workspace / "libraries" / "quirewise-pdg").exists() else 62
+    if count != expected:
+        raise SystemExit(f"expected {expected} providers, got {count}")
     verification = verify_binary(binary, workspace)
 
     license_text = (workspace / "LICENSE").read_text(encoding="utf-8")

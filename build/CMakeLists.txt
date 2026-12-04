@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(QuirewiseDist VERSION 0.8.0 LANGUAGES C)
+project(QuirewiseDist VERSION 0.9.0 LANGUAGES C)
 
 # Quirewise distribution superbuild (native flavor).
 #

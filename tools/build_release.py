@@ -9,7 +9,7 @@ Outputs, under ``dist/<version>/<platform>/`` (full flavor adds ``full/``):
 * ``zig/quirewise-zig-<version>-<platform>.zip``
 * ``SHA256SUMS``, ``manifest.json``, ``sbom.cdx.json``
 
-Full flavor links the absorbed source packages and registers all 55 providers
+Full flavor links the absorbed source packages and registers all 63 providers
 in the C API shim.
 
 The script never modifies the Quirewise source workspace. It is intentionally
@@ -258,7 +258,8 @@ def main() -> int:
     output = (args.out or
               ROOT / "dist" / VERSION / platform_name / ("full" if full else ""))
     output = output.resolve()
-    expected_providers = 55 if full else 14
+    expected_providers = (63 if (workspace / "libraries" / "quirewise-pdg").exists()
+                          else 62) if full else 14
     if not (workspace / "libraries" / "quirewise-core").exists():
         raise SystemExit(f"not a Quirewise workspace: {workspace}")
 

@@ -13,7 +13,7 @@ CLI) and publishes convenience packages:
 | Zig package | `build.zig`, `src/quirewise.zig`, header and a merged `lib/quirewise_capi.a` |
 | Evidence | `SHA256SUMS`, `manifest.json`, CycloneDX `sbom.cdx.json` |
 
-The full workspace (55 providers) is the *full flavor*, built from the 16
+The full workspace (63 providers) is the *full flavor*, built from the 16
 absorbed source packages. The package inventory is in
 [`docs/FULL_FLAVOR.md`](docs/FULL_FLAVOR.md).
 
@@ -23,9 +23,9 @@ absorbed source packages. The package inventory is in
   builds native/full artifacts on Windows; `zig-release` cross-compiles the
   native CLI for Linux x86_64/aarch64/armv7/riscv64, Windows x86_64/aarch64 and
   macOS x86_64, and creates the GitHub Release on a `v*` tag.
-- `VERSION` is **0.8.0**. Native CLI builds use Zig 0.16 as the C compiler
+- `VERSION` is **0.9.0**. Native CLI builds use Zig 0.16 as the C compiler
   (`zig cc`), so no host C toolchain is required for the cross targets. The full
-  55-provider flavor is built for Windows x64 with the private PDG package.
+  63-provider flavor is built for Windows x64 with the private PDG package.
 - The Windows x64 native/full payloads (CLI, C SDK, Python wheel, Zig package)
   are reproducible on a Windows host; the cross matrix ships CLI zips.
 
@@ -43,7 +43,7 @@ absorbed source packages. The package inventory is in
 python tools/build_release.py --workspace ..\Quirewise --zig-target x86_64-windows-gnu --platform win-x64
 ```
 
-Outputs land in `dist/<version>/<platform>/`. Full flavor (55 providers) is an
+Outputs land in `dist/<version>/<platform>/`. Full flavor (63 providers) is an
 optional separate directory:
 
 ```powershell
@@ -74,7 +74,7 @@ Useful flags:
 ## Verify
 
 ```powershell
-python tools/verify_release.py --artifacts dist\0.8.0\win-x64
+python tools/verify_release.py --artifacts dist\0.9.0\win-x64
 ```
 
 The verifier treats each artifact as a user would: it runs the CLI, builds the
@@ -84,7 +84,7 @@ environment and runs `zig build test`.
 ## Publish (dry-run)
 
 ```powershell
-python tools/publish.py --artifacts dist\0.8.0\win-x64 --dry-run
+python tools/publish.py --artifacts dist\0.9.0\win-x64 --dry-run
 ```
 
 It validates `manifest.json`/`SHA256SUMS`, then writes `publish-plan.json`
@@ -106,7 +106,7 @@ remote is configured.
 python tools/build_full_dev.py --workspace ..\Quirewise
 ```
 
-Builds a 55-provider CLI from the 16 absorbed source packages. No legacy or
+Builds a 63-provider CLI from the 16 absorbed source packages. No legacy or
 vendored tree is used. The packaged full release is produced by
 `build_release.py --flavor full`; the remaining full gap is cross-platform CI. See [`docs/FULL_FLAVOR.md`](docs/FULL_FLAVOR.md).
 

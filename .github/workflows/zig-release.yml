@@ -2,7 +2,7 @@ name: zig-release
 
 # Native-flavor CLI builds cross-compiled with Zig, one artifact per target.
 # A pushed v* tag additionally creates a GitHub Release from the collected
-# artifacts. The full 55-provider flavor is built separately (private PDG).
+# artifacts. The full 63-provider flavor is built separately (private PDG).
 
 on:
   workflow_dispatch:

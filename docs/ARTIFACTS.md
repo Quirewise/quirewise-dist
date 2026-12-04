@@ -11,7 +11,7 @@
 | `c/` | C SDK zip（动态库、静态库、头文件、consumer 示例） |
 | `python/` | Python wheel |
 | `zig/` | Zig 包 zip |
-| `full/` | full flavor（55 providers）的同类产物 |
+| `full/` | full flavor（63 providers）的同类产物 |
 
 ## native
 
