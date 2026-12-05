@@ -39,6 +39,8 @@ endfunction()
 
 qw_add_package(CORE quirewise-core)
 qw_add_package(BASE quirewise-base)
+# Standalone codec packages extracted from the monolithic libraries.
+qw_add_package(JBIG2 quirewise-jbig2)
 qw_add_package(TXT quirewise-txt)
 qw_add_package(PDF quirewise-pdf)
 qw_add_package(DATA quirewise-data)

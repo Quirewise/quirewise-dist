@@ -29,6 +29,7 @@ FIXED_DATE = (1980, 1, 1, 0, 0, 0)
 
 NATIVE = {
     "CORE": "quirewise-core",
+    "JBIG2": "quirewise-jbig2",
     "BASE": "quirewise-base",
     "TXT": "quirewise-txt",
     "PDF": "quirewise-pdf",
