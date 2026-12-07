@@ -13,8 +13,8 @@ CLI) and publishes convenience packages:
 | Zig package | `build.zig`, `src/quirewise.zig`, header and a merged `lib/quirewise_capi.a` |
 | Evidence | `SHA256SUMS`, `manifest.json`, CycloneDX `sbom.cdx.json` |
 
-The full workspace (63 providers) is the *full flavor*, built from the 16
-absorbed source packages. The package inventory is in
+The full workspace (63 providers) is the *full flavor*, built from the 17
+source packages. The package inventory is in
 [`docs/FULL_FLAVOR.md`](docs/FULL_FLAVOR.md).
 
 ## Status
