@@ -131,7 +131,8 @@ endif()
 add_executable(quirewise_c_api_example "${QUIREWISE_DIST_ROOT}/packaging/c/example.c")
 target_include_directories(quirewise_c_api_example PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/bundle")
 target_compile_definitions(quirewise_c_api_example PRIVATE QWC_STATIC=1)
-target_link_libraries(quirewise_c_api_example PRIVATE quirewise_capi_static)
+target_link_libraries(quirewise_c_api_example PRIVATE quirewise_capi_static
+    Quirewise::Types)
 
 install(TARGETS quirewise_capi
     RUNTIME DESTINATION bin

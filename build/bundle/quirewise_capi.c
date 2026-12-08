@@ -147,11 +147,11 @@ int qwc_api_version(void) {
     return QWC_API_VERSION;
 }
 
-int qwc_register_all(void) {
+QwStatus qwc_register_all(void) {
     return qwc_register();
 }
 
-int qwc_read_file(const char *path, const char *format_hint,
+QwStatus qwc_read_file(const char *path, const char *format_hint,
                   const char *repair, int mode, long first_page,
                   long last_page, int has_pages, char **out,
                   char **out_error) {
@@ -268,7 +268,7 @@ int qwc_read_file(const char *path, const char *format_hint,
     return QW_STATUS_OK;
 }
 
-int qwc_convert_file(const char *in_path, const char *format_hint,
+QwStatus qwc_convert_file(const char *in_path, const char *format_hint,
                      const char *target, const char *out_path,
                      const char *profile, int overwrite, char **out_error) {
     QwReadOptions read_options;
@@ -350,7 +350,7 @@ int qwc_convert_file(const char *in_path, const char *format_hint,
     return status;
 }
 
-int qwc_providers_json(char **out_json, char **out_error) {
+QwStatus qwc_providers_json(char **out_json, char **out_error) {
     QwBuffer buffer;
     QwError error;
     int status;
