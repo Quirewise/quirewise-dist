@@ -37,7 +37,8 @@ VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 os.environ.setdefault("SOURCE_DATE_EPOCH", "315532800")
 os.environ.setdefault("PYTHONHASHSEED", "0")
 NATIVE_PACKAGES = ["quirewise-types", "quirewise-core", "quirewise-deflate",
-                   "quirewise-lzma",
+                   "quirewise-lzma", "quirewise-crypto",
+                   "quirewise-charset",
                    "quirewise-jbig2", "quirewise-png",
                    "quirewise-ccitt", "quirewise-jpeg", "quirewise-bzip2",
                    "quirewise-jp2",
@@ -430,7 +431,7 @@ def main() -> int:
     (output / "SHA256SUMS").write_text("".join(sums_lines), encoding="utf-8")
 
     packages = NATIVE_PACKAGES + (
-        ["quirewise-base"] + BRIDGE_PACKAGES + ["quirewise-xps"] if full else [])
+        BRIDGE_PACKAGES + ["quirewise-xps"] if full else [])
     components = {}
     for package in packages + ["quirewise-cli"]:
         directory = workspace / "libraries" / package

@@ -44,7 +44,8 @@ qw_add_package(TYPES quirewise-types)
 qw_add_package(DEFLATE quirewise-deflate)
 qw_add_package(LZMA quirewise-lzma)
 qw_add_package(CORE quirewise-core)
-qw_add_package(BASE quirewise-base)
+qw_add_package(CRYPTO quirewise-crypto)
+qw_add_package(CHARSET quirewise-charset)
 qw_add_package(JBIG2 quirewise-jbig2)
 qw_add_package(CCITT quirewise-ccitt)
 qw_add_package(JPEG quirewise-jpeg)
@@ -88,7 +89,7 @@ qw_add_package(CLI quirewise-cli)
 # --------------------------------------------------------------- C API -----
 
 set(QW_CAPI_LIBS
-    Quirewise::Core Quirewise::Base Quirewise::Txt Quirewise::Pdf Quirewise::Office Quirewise::Ebook)
+    Quirewise::Core Quirewise::Types Quirewise::Crypto Quirewise::Charset Quirewise::Txt Quirewise::Pdf Quirewise::Office Quirewise::Ebook)
 set(QW_CAPI_DEFINITIONS QWC_BUILD_DLL=1)
 if(QUIREWISE_FLAVOR STREQUAL "full")
     list(APPEND QW_CAPI_LIBS
