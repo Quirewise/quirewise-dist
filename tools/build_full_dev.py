@@ -31,6 +31,8 @@ NATIVE = {
     "CORE": "quirewise-core",
     "JBIG2": "quirewise-jbig2",
     "CCITT": "quirewise-ccitt",
+    "DEFLATE": "quirewise-deflate",
+    "PNG": "quirewise-png",
     "JPEG": "quirewise-jpeg",
     "BZIP2": "quirewise-bzip2",
     "BASE": "quirewise-base",
