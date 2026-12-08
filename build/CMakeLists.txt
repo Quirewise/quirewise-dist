@@ -37,6 +37,8 @@ function(qw_add_package NAME DIRECTORY)
     add_subdirectory("${${_variable}}" "${CMAKE_BINARY_DIR}/${DIRECTORY}")
 endfunction()
 
+# Shared type vocabulary: every package depends on it.
+qw_add_package(TYPES quirewise-types)
 # Standalone codec packages extracted from the monolithic libraries.
 # DEFLATE is consumed by BASE and PNG, so it comes first.
 qw_add_package(DEFLATE quirewise-deflate)
