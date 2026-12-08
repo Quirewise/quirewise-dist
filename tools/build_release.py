@@ -37,8 +37,10 @@ VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 os.environ.setdefault("SOURCE_DATE_EPOCH", "315532800")
 os.environ.setdefault("PYTHONHASHSEED", "0")
 NATIVE_PACKAGES = ["quirewise-core", "quirewise-deflate",
+                   "quirewise-lzma",
                    "quirewise-jbig2", "quirewise-png",
                    "quirewise-ccitt", "quirewise-jpeg", "quirewise-bzip2",
+                   "quirewise-jp2",
                    "quirewise-txt", "quirewise-pdf",
                    "quirewise-office", "quirewise-ebook"]
 BRIDGE_PACKAGES = [
