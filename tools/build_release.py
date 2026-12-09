@@ -353,7 +353,7 @@ def main() -> int:
             "Description: Quirewise document conversion toolkit\n"
             f"Version: {VERSION}\n"
             "Libs: -L${libdir} -lquirewise_txt -lquirewise_pdf "
-            "-lquirewise_office -lquirewise_ebook -lquirewise_core\n"
+            "-lquirewise_pdf_view -lquirewise_office -lquirewise_ebook -lquirewise_core\n"
             "Cflags: -I${includedir}\n"
         )
         c_entries["lib/pkgconfig/quirewise.pc"] = pkgconfig.encode("utf-8")
