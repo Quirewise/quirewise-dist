@@ -59,7 +59,10 @@ jobs:
           }
           clone_repo quirewise-workspace ../Quirewise
           mkdir -p ../Quirewise/libraries
-          for repo in quirewise-core quirewise-base quirewise-txt quirewise-pdf \
+          for repo in quirewise-types quirewise-core quirewise-deflate quirewise-lzma \
+                      quirewise-crypto quirewise-charset quirewise-jbig2 quirewise-png \
+                      quirewise-ccitt quirewise-jpeg quirewise-bzip2 quirewise-jp2 \
+                      quirewise-txt quirewise-pdf quirewise-pdf-view \
                       quirewise-office quirewise-ebook quirewise-image quirewise-page quirewise-pdg \
                       quirewise-archive quirewise-data quirewise-vector quirewise-media \
                       quirewise-xps quirewise-cli quirewise-conformance; do

@@ -6,13 +6,24 @@ import ctypes
 import json
 import os
 import sys
-from ctypes import POINTER, byref, c_char_p, c_int, c_long
+from ctypes import (
+    POINTER,
+    byref,
+    c_char_p,
+    c_double,
+    c_int,
+    c_long,
+    c_size_t,
+    c_void_p,
+)
 
 __all__ = [
+    "PdfDocument",
     "QuirewiseError",
     "api_version",
     "convert",
     "metadata",
+    "open_pdf",
     "providers",
     "read",
     "version",
@@ -92,6 +103,43 @@ _lib.qwc_providers_json.restype = c_int
 _lib.qwc_providers_json.argtypes = [POINTER(c_char_p), POINTER(c_char_p)]
 _lib.qwc_string_free.restype = None
 _lib.qwc_string_free.argtypes = [c_char_p]
+
+_lib.qwc_pdf_open_file.restype = c_int
+_lib.qwc_pdf_open_file.argtypes = [
+    c_char_p,
+    c_char_p,
+    POINTER(c_void_p),
+    POINTER(c_char_p),
+]
+_lib.qwc_pdf_close.restype = None
+_lib.qwc_pdf_close.argtypes = [c_void_p]
+_lib.qwc_pdf_page_count.restype = c_size_t
+_lib.qwc_pdf_page_count.argtypes = [c_void_p]
+_lib.qwc_pdf_lock_state.restype = c_int
+_lib.qwc_pdf_lock_state.argtypes = [c_void_p]
+_lib.qwc_pdf_unlock.restype = c_int
+_lib.qwc_pdf_unlock.argtypes = [c_void_p, c_char_p, POINTER(c_char_p)]
+_lib.qwc_pdf_page_info.restype = c_int
+_lib.qwc_pdf_page_info.argtypes = [
+    c_void_p,
+    c_size_t,
+    POINTER(c_double),
+    POINTER(c_double),
+    POINTER(c_int),
+    POINTER(c_int),
+    POINTER(c_double),
+    POINTER(c_double),
+    POINTER(c_double),
+    POINTER(c_char_p),
+]
+_lib.qwc_pdf_page_text_json.restype = c_int
+_lib.qwc_pdf_page_text_json.argtypes = [
+    c_void_p,
+    c_size_t,
+    POINTER(c_char_p),
+    POINTER(c_char_p),
+]
+
 
 _TARGET_BY_EXTENSION = {
     ".txt": "txt",
@@ -222,3 +270,106 @@ def convert(source, destination, to: str | None = None,
     )
     if status != 0:
         _raise(status, error)
+
+_LOCK_STATES = {0: "unlocked", 1: "locked", 2: "wrong_password"}
+
+
+def open_pdf(path, password: str | None = None) -> "PdfDocument":
+    """Open a PDF through quirewise-pdf-view and return a handle."""
+    handle = c_void_p()
+    error = c_char_p()
+    status = _lib.qwc_pdf_open_file(
+        _encode(os.fspath(path)), _encode(password), byref(handle), byref(error)
+    )
+    if status != 0:
+        _raise(status, error)
+    return PdfDocument(handle)
+
+
+class PdfDocument:
+    """A PDF handle: page geometry, text runs and the lock state machine.
+
+    The handle is not thread safe; use one handle per thread. Use it as a
+    context manager to guarantee the native handle is released.
+    """
+
+    def __init__(self, handle: c_void_p) -> None:
+        self._handle = handle
+
+    def close(self) -> None:
+        if self._handle:
+            _lib.qwc_pdf_close(self._handle)
+            self._handle = c_void_p()
+
+    def __enter__(self) -> "PdfDocument":
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        self.close()
+
+    def __del__(self) -> None:  # pragma: no cover - best effort
+        self.close()
+
+    @property
+    def page_count(self) -> int:
+        return int(_lib.qwc_pdf_page_count(self._handle))
+
+    @property
+    def lock_state(self) -> str:
+        return _LOCK_STATES.get(int(_lib.qwc_pdf_lock_state(self._handle)),
+                                "invalid")
+
+    def unlock(self, password: str) -> None:
+        error = c_char_p()
+        status = _lib.qwc_pdf_unlock(
+            self._handle, _encode(password), byref(error)
+        )
+        if status != 0:
+            _raise(status, error)
+
+    def page_info(self, index: int) -> dict:
+        media = (c_double * 4)()
+        crop = (c_double * 4)()
+        has_crop = c_int(0)
+        rotation = c_int(0)
+        width = c_double(0.0)
+        height = c_double(0.0)
+        user_unit = c_double(1.0)
+        error = c_char_p()
+        status = _lib.qwc_pdf_page_info(
+            self._handle,
+            c_size_t(index),
+            media,
+            crop,
+            byref(has_crop),
+            byref(rotation),
+            byref(width),
+            byref(height),
+            byref(user_unit),
+            byref(error),
+        )
+        if status != 0:
+            _raise(status, error)
+        return {
+            "index": index,
+            "media_box": list(media),
+            "crop_box": list(crop),
+            "has_crop_box": bool(has_crop.value),
+            "rotation": int(rotation.value),
+            "width": float(width.value),
+            "height": float(height.value),
+            "user_unit": float(user_unit.value),
+        }
+
+    def page_text(self, index: int) -> list:
+        out = c_char_p()
+        error = c_char_p()
+        status = _lib.qwc_pdf_page_text_json(
+            self._handle, c_size_t(index), byref(out), byref(error)
+        )
+        if status != 0:
+            _raise(status, error)
+        try:
+            return json.loads(_decode(out.value))
+        finally:
+            _lib.qwc_string_free(out)

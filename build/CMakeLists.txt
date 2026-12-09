@@ -90,7 +90,7 @@ qw_add_package(CLI quirewise-cli)
 # --------------------------------------------------------------- C API -----
 
 set(QW_CAPI_LIBS
-    Quirewise::Core Quirewise::Types Quirewise::Crypto Quirewise::Charset Quirewise::Txt Quirewise::Pdf Quirewise::Office Quirewise::Ebook)
+    Quirewise::Core Quirewise::Types Quirewise::Crypto Quirewise::Charset Quirewise::Txt Quirewise::Pdf Quirewise::PdfView Quirewise::Office Quirewise::Ebook)
 set(QW_CAPI_DEFINITIONS QWC_BUILD_DLL=1)
 if(QUIREWISE_FLAVOR STREQUAL "full")
     list(APPEND QW_CAPI_LIBS
@@ -127,6 +127,18 @@ target_compile_definitions(quirewise_capi_static PRIVATE ${QW_CAPI_DEFINITIONS})
 target_link_libraries(quirewise_capi_static PRIVATE ${QW_CAPI_LIBS})
 if(UNIX)
     target_link_libraries(quirewise_capi_static PRIVATE m)
+endif()
+
+
+if(BUILD_TESTING AND TARGET quirewise_capi_static)
+    add_executable(quirewise_c_api_pdf_test "${CMAKE_CURRENT_SOURCE_DIR}/tests/capi_pdf_test.c")
+    target_include_directories(quirewise_c_api_pdf_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/bundle")
+    target_compile_definitions(quirewise_c_api_pdf_test PRIVATE QWC_STATIC=1)
+    target_link_libraries(quirewise_c_api_pdf_test PRIVATE quirewise_capi_static Quirewise::Types)
+    add_test(NAME quirewise_c_api_pdf_test
+        COMMAND quirewise_c_api_pdf_test
+                "${QUIREWISE_WORKSPACE}/libraries/quirewise-pdf-view/tests/data/pdf/cropbox.pdf"
+                "${QUIREWISE_WORKSPACE}/libraries/quirewise-pdf-view/tests/data/pdf/encrypted-rc4.pdf")
 endif()
 
 add_executable(quirewise_c_api_example "${QUIREWISE_DIST_ROOT}/packaging/c/example.c")

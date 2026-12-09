@@ -68,6 +68,40 @@ QWC_API QwStatus qwc_convert_file(const char *in_path, const char *format_hint,
 /* Capability matrix JSON (same bytes as `quirewise --providers`). */
 QWC_API QwStatus qwc_providers_json(char **out_json, char **out_error);
 
+/* ------------------------------------------------------------ PDF view --- */
+
+/*
+ * PDF view handles (quirewise-pdf-view). A handle is opaque; page_count,
+ * lock_state and page_text_json never fail on a valid handle. On failure the
+ * `char **out_error` string is malloc-owned and released with qwc_string_free().
+ */
+
+QWC_API QwStatus qwc_pdf_open_file(const char *path, const char *password,
+                                   void **out_doc, char **out_error);
+QWC_API void qwc_pdf_close(void *doc);
+QWC_API size_t qwc_pdf_page_count(void *doc);
+
+/* lock_state: 0 unlocked, 1 locked, 2 wrong password, -1 invalid handle. */
+QWC_API int qwc_pdf_lock_state(void *doc);
+
+/* Unlocks in place; the handle stays usable when the password is rejected. */
+QWC_API QwStatus qwc_pdf_unlock(void *doc, const char *password,
+                                char **out_error);
+
+/*
+ * Writes media/crop boxes (x0,y0,x1,y1), flags and rotated size through the
+ * optional out pointers.
+ */
+QWC_API QwStatus qwc_pdf_page_info(void *doc, size_t index, double *out_media,
+                                   double *out_crop, int *out_has_crop,
+                                   int *out_rotation, double *out_width,
+                                   double *out_height, double *out_user_unit,
+                                   char **out_error);
+
+/* Page text runs as JSON (text is JSON-escaped, no base64 anywhere). */
+QWC_API QwStatus qwc_pdf_page_text_json(void *doc, size_t index,
+                                        char **out_json, char **out_error);
+
 /* Frees a string returned through any `char **` out-parameter. */
 QWC_API void qwc_string_free(char *text);
 

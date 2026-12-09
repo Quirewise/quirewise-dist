@@ -13,20 +13,24 @@ print(quirewise.providers()["providers"][0]["id"])
 """
 
 from ._native import (
+    PdfDocument,
     QuirewiseError,
     api_version,
     convert,
     metadata,
+    open_pdf,
     providers,
     read,
     version,
 )
 
 __all__ = [
+    "PdfDocument",
     "QuirewiseError",
     "api_version",
     "convert",
     "metadata",
+    "open_pdf",
     "providers",
     "read",
     "version",

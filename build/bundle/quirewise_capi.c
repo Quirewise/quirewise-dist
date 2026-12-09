@@ -8,6 +8,7 @@
 #include "quirewise/ebook/ebook.h"
 #include "quirewise/office/office.h"
 #include "quirewise/pdf/pdf.h"
+#include "quirewise/pdf_view/pdf_view.h"
 #include "quirewise/txt/txt.h"
 
 #ifdef QWC_FULL
@@ -390,6 +391,188 @@ QwStatus qwc_providers_json(char **out_json, char **out_error) {
     }
     (*out_json)[buffer.size] = '\0';
     qw_buffer_free(&buffer);
+    return QW_STATUS_OK;
+}
+
+
+static char *qwc_pdf_error_string(QwStatus status, void *doc) {
+    const QwError *error =
+        qw_pdf_view_last_error((const QwPdfViewDoc *)doc);
+    const char *code =
+        error != NULL && error->code[0] != '\0' ? error->code
+                                                : qw_status_name(status);
+    const char *message = error != NULL && error->message[0] != '\0'
+                              ? error->message
+                              : "pdf view operation failed";
+    char buffer[768];
+    snprintf(buffer, sizeof(buffer), "%s: %s (%s)", code, message,
+             qw_status_name(status));
+    return qwc_strdup(buffer);
+}
+
+static void qwc_pdf_json_string(QwBuffer *buffer, const char *text) {
+    const unsigned char *cursor = (const unsigned char *)text;
+    if (text == NULL) {
+        qw_buffer_append(buffer, "null", 4u);
+        return;
+    }
+    qw_buffer_append_byte(buffer, (uint8_t)'"');
+    while (*cursor != 0u) {
+        unsigned char c = *cursor++;
+        if (c == '"' || c == '\\') {
+            qw_buffer_append_byte(buffer, (uint8_t)'\\');
+            qw_buffer_append_byte(buffer, c);
+        } else if (c == '\n') {
+            qw_buffer_append(buffer, "\\n", 2u);
+        } else if (c == '\r') {
+            qw_buffer_append(buffer, "\\r", 2u);
+        } else if (c == '\t') {
+            qw_buffer_append(buffer, "\\t", 2u);
+        } else if (c < 0x20u) {
+            char escaped[7];
+            snprintf(escaped, sizeof(escaped), "\\u%04x", c);
+            qw_buffer_append(buffer, escaped, 6u);
+        } else {
+            qw_buffer_append_byte(buffer, c);
+        }
+    }
+    qw_buffer_append_byte(buffer, (uint8_t)'"');
+}
+
+QwStatus qwc_pdf_open_file(const char *path, const char *password,
+                           void **out_doc, char **out_error) {
+    QwPdfViewOptions options;
+    QwPdfViewDoc *doc = NULL;
+    QwError error;
+    QwStatus status;
+
+    if (out_doc == NULL) {
+        return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    *out_doc = NULL;
+    if (out_error != NULL) *out_error = NULL;
+    qw_pdf_view_options_init(&options);
+    options.password = password;
+    status = qw_pdf_view_open_file(path, &options, &doc, &error);
+    if (status != QW_STATUS_OK) {
+        if (out_error != NULL) *out_error = qwc_pdf_error_string(status, doc);
+        qw_pdf_view_close(doc);
+        return status;
+    }
+    *out_doc = doc;
+    return QW_STATUS_OK;
+}
+
+void qwc_pdf_close(void *doc) {
+    qw_pdf_view_close((QwPdfViewDoc *)doc);
+}
+
+size_t qwc_pdf_page_count(void *doc) {
+    return qw_pdf_view_page_count((const QwPdfViewDoc *)doc);
+}
+
+int qwc_pdf_lock_state(void *doc) {
+    if (doc == NULL) return -1;
+    return (int)qw_pdf_view_lock_state((const QwPdfViewDoc *)doc);
+}
+
+QwStatus qwc_pdf_unlock(void *doc, const char *password, char **out_error) {
+    QwError error;
+    QwStatus status;
+    if (doc == NULL) return QW_STATUS_ERR_INVALID_ARGUMENT;
+    if (out_error != NULL) *out_error = NULL;
+    status = qw_pdf_view_unlock((QwPdfViewDoc *)doc, password, &error);
+    if (status != QW_STATUS_OK && out_error != NULL) {
+        *out_error = qwc_pdf_error_string(status, doc);
+    }
+    return status;
+}
+
+QwStatus qwc_pdf_page_info(void *doc, size_t index, double *out_media,
+                           double *out_crop, int *out_has_crop,
+                           int *out_rotation, double *out_width,
+                           double *out_height, double *out_user_unit,
+                           char **out_error) {
+    QwPdfViewPageInfo info;
+    QwStatus status;
+
+    if (out_error != NULL) *out_error = NULL;
+    status = qw_pdf_view_page_info((const QwPdfViewDoc *)doc, index, &info);
+    if (status != QW_STATUS_OK) {
+        if (out_error != NULL) *out_error = qwc_pdf_error_string(status, doc);
+        return status;
+    }
+    if (out_media != NULL) {
+        out_media[0] = info.media_box.x0;
+        out_media[1] = info.media_box.y0;
+        out_media[2] = info.media_box.x1;
+        out_media[3] = info.media_box.y1;
+    }
+    if (out_crop != NULL) {
+        out_crop[0] = info.crop_box.x0;
+        out_crop[1] = info.crop_box.y0;
+        out_crop[2] = info.crop_box.x1;
+        out_crop[3] = info.crop_box.y1;
+    }
+    if (out_has_crop != NULL) *out_has_crop = info.has_crop_box;
+    if (out_rotation != NULL) *out_rotation = info.rotation;
+    if (out_width != NULL) *out_width = info.width;
+    if (out_height != NULL) *out_height = info.height;
+    if (out_user_unit != NULL) *out_user_unit = info.user_unit;
+    return QW_STATUS_OK;
+}
+
+QwStatus qwc_pdf_page_text_json(void *doc, size_t index, char **out_json,
+                                char **out_error) {
+    QwPdfViewPageText text;
+    QwBuffer buffer;
+    QwStatus status;
+    size_t i;
+
+    if (out_json == NULL) return QW_STATUS_ERR_INVALID_ARGUMENT;
+    *out_json = NULL;
+    if (out_error != NULL) *out_error = NULL;
+    memset(&text, 0, sizeof(text));
+    status = qw_pdf_view_page_text((QwPdfViewDoc *)doc, index, &text);
+    if (status != QW_STATUS_OK) {
+        if (out_error != NULL) *out_error = qwc_pdf_error_string(status, doc);
+        return status;
+    }
+    qw_buffer_init(&buffer);
+    qw_buffer_append_byte(&buffer, (uint8_t)'[');
+    for (i = 0u; i < text.run_count; ++i) {
+        const QwPdfViewRun *run = &text.runs[i];
+        char numbers[256];
+        if (i > 0u) qw_buffer_append_byte(&buffer, (uint8_t)',');
+        snprintf(numbers, sizeof(numbers),
+                 "{\"bbox\":[%.6g,%.6g,%.6g,%.6g],\"size\":%.6g,"
+                 "\"color\":%u,\"line\":%lu,\"is_image\":%d,",
+                 run->bbox.x0, run->bbox.y0, run->bbox.x1, run->bbox.y1,
+                 run->font_size, (unsigned)run->color,
+                 (unsigned long)run->line_id, run->is_image);
+        qw_buffer_append(&buffer, numbers, strlen(numbers));
+        qw_buffer_append(&buffer, "\"text\":", 7u);
+        qwc_pdf_json_string(&buffer, run->text);
+        qw_buffer_append(&buffer, ",\"font\":", 8u);
+        qwc_pdf_json_string(&buffer, run->font_name);
+        if (run->is_image) {
+            char image_numbers[160];
+            snprintf(image_numbers, sizeof(image_numbers), ",\"image\":{\"media\":");
+            qw_buffer_append(&buffer, image_numbers, strlen(image_numbers));
+            qwc_pdf_json_string(&buffer, run->image_media_type);
+            snprintf(image_numbers, sizeof(image_numbers),
+                     ",\"width\":%u,\"height\":%u}",
+                     run->image_width, run->image_height);
+            qw_buffer_append(&buffer, image_numbers, strlen(image_numbers));
+        }
+        qw_buffer_append_byte(&buffer, (uint8_t)'}');
+    }
+    qw_buffer_append_byte(&buffer, (uint8_t)']');
+    qw_buffer_terminate(&buffer);
+    *out_json = qwc_strdup((const char *)buffer.data);
+    qw_buffer_free(&buffer);
+    qw_pdf_view_page_text_free(&text);
+    if (*out_json == NULL) return QW_STATUS_ERR_OUT_OF_MEMORY;
     return QW_STATUS_OK;
 }
 
