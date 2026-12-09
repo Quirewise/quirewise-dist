@@ -42,7 +42,7 @@ NATIVE_PACKAGES = ["quirewise-types", "quirewise-core", "quirewise-deflate",
                    "quirewise-jbig2", "quirewise-png",
                    "quirewise-ccitt", "quirewise-jpeg", "quirewise-bzip2",
                    "quirewise-jp2",
-                   "quirewise-txt", "quirewise-pdf",
+                   "quirewise-txt", "quirewise-pdf", "quirewise-pdf-view",
                    "quirewise-office", "quirewise-ebook"]
 BRIDGE_PACKAGES = [
     "quirewise-image", "quirewise-data",
