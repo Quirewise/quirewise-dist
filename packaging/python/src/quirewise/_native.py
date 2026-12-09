@@ -14,7 +14,9 @@ from ctypes import (
     c_int,
     c_long,
     c_size_t,
+    c_ubyte,
     c_void_p,
+    string_at,
 )
 
 __all__ = [

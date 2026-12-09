@@ -102,6 +102,21 @@ def verify_c(artifacts: Path, work: Path) -> None:
     output = run([binary, sample]).stdout
     if "format=txt" not in output:
         raise SystemExit(f"unexpected C consumer output: {output}")
+    raster = executable(build, "quirewise-raster")
+    cli_archive = artifacts / "cli" / "quirewise-cli"
+    cli_zip = sorted((artifacts / "cli").glob("*.zip"))
+    if raster.exists() and cli_zip:
+        cli_dir = work / "cli-for-c"
+        extract(cli_zip[0], cli_dir)
+        cli = executable(cli_dir, "quirewise")
+        pdf = work / "c-raster.pdf"
+        run([cli, "convert", sample, "--to", "pdf", "-o", pdf, "--overwrite"])
+        line = run([raster, pdf]).stdout
+        if "raster=" not in line:
+            raise SystemExit(f"unexpected raster output: {line}")
+        print("  C SDK raster ok")
+    else:
+        print("  C SDK raster skipped (no raster binary or CLI)")
     print("  C SDK ok")
 
 
@@ -122,6 +137,12 @@ def verify_python(artifacts: Path, work: Path) -> None:
         "doc = quirewise.read(sys.argv[1])\n"
         "assert doc['source']['format'] == 'txt', doc['source']['format']\n"
         "quirewise.convert(sys.argv[1], sys.argv[2])\n"
+        "pdf = quirewise.open_pdf(sys.argv[2])\n"
+        "page = pdf.rasterize(0, 0.5)\n"
+        "assert page['width'] > 0 and page['height'] > 0, page\n"
+        "assert len(page['pixels']) == page['bytes'], page\n"
+        "assert page['bytes'] == page['width'] * page['height'] * 4, page\n"
+        "pdf.close()\n"
         "print('python ok')\n",
         encoding="utf-8",
     )
