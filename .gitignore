@@ -40,3 +40,4 @@ vendor/v03/install/
 # Flavor build trees
 .dist-build*/
 
+*.log
