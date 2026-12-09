@@ -239,7 +239,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path,
                         default=ROOT.parent / "Quirewise")
-    parser.add_argument("--build-dir", type=Path, default=ROOT / ".dist-build")
+    parser.add_argument("--build-dir", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--skip-tests", action="store_true")
     parser.add_argument("--skip-python", action="store_true")
@@ -254,7 +254,8 @@ def main() -> int:
     args = parser.parse_args()
 
     workspace = args.workspace.resolve()
-    build_dir = args.build_dir.resolve()
+    build_dir = (args.build_dir if args.build_dir is not None
+                 else ROOT / ".dist-build" / args.flavor).resolve()
     host = host_info()
     info = target_info(args.zig_target) if args.zig_target else host
     platform_name = args.platform or info["platform"]
