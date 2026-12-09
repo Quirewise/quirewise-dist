@@ -56,6 +56,7 @@ qw_add_package(TXT quirewise-txt)
 qw_add_package(PDF quirewise-pdf)
 qw_add_package(PDFVIEW quirewise-pdf-view)
 qw_add_package(PDFRENDER quirewise-pdf-render)
+qw_add_package(PDFRASTER quirewise-pdf-raster)
 qw_add_package(DATA quirewise-data)
 qw_add_package(ARCHIVE quirewise-archive)
 if(QUIREWISE_FLAVOR STREQUAL "full")
@@ -91,7 +92,7 @@ qw_add_package(CLI quirewise-cli)
 # --------------------------------------------------------------- C API -----
 
 set(QW_CAPI_LIBS
-    Quirewise::Core Quirewise::Types Quirewise::Crypto Quirewise::Charset Quirewise::Txt Quirewise::Pdf Quirewise::PdfView Quirewise::Office Quirewise::Ebook)
+    Quirewise::Core Quirewise::Types Quirewise::Crypto Quirewise::Charset Quirewise::Txt Quirewise::Pdf Quirewise::PdfView Quirewise::PdfRaster Quirewise::Office Quirewise::Ebook)
 set(QW_CAPI_DEFINITIONS QWC_BUILD_DLL=1)
 if(QUIREWISE_FLAVOR STREQUAL "full")
     list(APPEND QW_CAPI_LIBS

@@ -139,6 +139,20 @@ _lib.qwc_pdf_page_text_json.argtypes = [
     POINTER(c_char_p),
     POINTER(c_char_p),
 ]
+_lib.qwc_pdf_raster_page.restype = c_int
+_lib.qwc_pdf_raster_page.argtypes = [
+    c_void_p,
+    c_size_t,
+    c_double,
+    POINTER(POINTER(c_ubyte)),
+    POINTER(c_int),
+    POINTER(c_int),
+    POINTER(c_size_t),
+    POINTER(c_size_t),
+    POINTER(c_char_p),
+]
+_lib.qwc_pdf_raster_free.restype = None
+_lib.qwc_pdf_raster_free.argtypes = [POINTER(c_ubyte)]
 
 
 _TARGET_BY_EXTENSION = {
@@ -326,6 +340,39 @@ class PdfDocument:
         )
         if status != 0:
             _raise(status, error)
+
+
+    def rasterize(self, index: int = 0, scale: float = 1.0) -> dict:
+        """RGBA8 raster of page `index` (top-down, 4 bytes per pixel)."""
+        pixels = POINTER(c_ubyte)()
+        width = c_int(0)
+        height = c_int(0)
+        size = c_size_t(0)
+        skipped = c_size_t(0)
+        error = c_char_p()
+        status = _lib.qwc_pdf_raster_page(
+            self._handle,
+            c_size_t(index),
+            c_double(scale),
+            byref(pixels),
+            byref(width),
+            byref(height),
+            byref(size),
+            byref(skipped),
+            byref(error),
+        )
+        if status != 0:
+            _raise(status, error)
+        data = bytes(string_at(pixels, size.value)) if pixels else b""
+        if pixels:
+            _lib.qwc_pdf_raster_free(pixels)
+        return {
+            "width": int(width.value),
+            "height": int(height.value),
+            "pixels": data,
+            "bytes": int(size.value),
+            "ops_skipped": int(skipped.value),
+        }
 
     def page_info(self, index: int) -> dict:
         media = (c_double * 4)()

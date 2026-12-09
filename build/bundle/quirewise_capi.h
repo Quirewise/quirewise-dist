@@ -102,6 +102,16 @@ QWC_API QwStatus qwc_pdf_page_info(void *doc, size_t index, double *out_media,
 QWC_API QwStatus qwc_pdf_page_text_json(void *doc, size_t index,
                                         char **out_json, char **out_error);
 
+/* Rasterizes a page into RGBA8 (top-down, 4 bytes per pixel). The pixel buffer
+ * is malloc-owned: release it with qwc_pdf_raster_free(). `scale` <= 0 means 1. */
+QWC_API QwStatus qwc_pdf_raster_page(void *doc, size_t index, double scale,
+                                     unsigned char **out_pixels,
+                                     int *out_width, int *out_height,
+                                     size_t *out_bytes,
+                                     size_t *out_ops_skipped,
+                                     char **out_error);
+QWC_API void qwc_pdf_raster_free(unsigned char *pixels);
+
 /* Frees a string returned through any `char **` out-parameter. */
 QWC_API void qwc_string_free(char *text);
 

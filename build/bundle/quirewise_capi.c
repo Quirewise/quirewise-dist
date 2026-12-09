@@ -8,6 +8,7 @@
 #include "quirewise/ebook/ebook.h"
 #include "quirewise/office/office.h"
 #include "quirewise/pdf/pdf.h"
+#include "quirewise/pdf_raster/pdf_raster.h"
 #include "quirewise/pdf_view/pdf_view.h"
 #include "quirewise/txt/txt.h"
 
@@ -579,3 +580,64 @@ QwStatus qwc_pdf_page_text_json(void *doc, size_t index, char **out_json,
 void qwc_string_free(char *text) {
     free(text);
 }
+
+QwStatus qwc_pdf_raster_page(void *doc, size_t index, double scale,
+                             unsigned char **out_pixels, int *out_width,
+                             int *out_height, size_t *out_bytes,
+                             size_t *out_ops_skipped, char **out_error) {
+    QwPdfRasterOptions options;
+    QwPdfRasterImage image;
+    QwStatus status;
+
+    if (out_pixels == NULL || out_width == NULL || out_height == NULL ||
+        out_bytes == NULL) {
+        return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    *out_pixels = NULL;
+    *out_width = 0;
+    *out_height = 0;
+    *out_bytes = 0u;
+    if (out_ops_skipped != NULL) {
+        *out_ops_skipped = 0u;
+    }
+    if (out_error != NULL) {
+        *out_error = NULL;
+    }
+    if (doc == NULL) {
+        if (out_error != NULL) {
+            *out_error = qwc_strdup("read/invalid_argument: document is null");
+        }
+        return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    qw_pdf_raster_options_init(&options);
+    if (scale > 0.0) {
+        options.scale = scale;
+    }
+    memset(&image, 0, sizeof(image));
+    status = qw_pdf_raster_page((const QwPdfViewDoc *)doc, index, &options,
+                                &image);
+    if (status != QW_STATUS_OK) {
+        if (out_error != NULL) {
+            char buffer[256];
+            snprintf(buffer, sizeof(buffer), "%s: raster failed",
+                     qw_status_name(status));
+            *out_error = qwc_strdup(buffer);
+        }
+        return status;
+    }
+    *out_pixels = image.pixels;
+    *out_width = image.width;
+    *out_height = image.height;
+    *out_bytes = image.bytes;
+    if (out_ops_skipped != NULL) {
+        *out_ops_skipped = image.ops_skipped;
+    }
+    image.pixels = NULL;
+    qw_pdf_raster_image_free(&image);
+    return QW_STATUS_OK;
+}
+
+void qwc_pdf_raster_free(unsigned char *pixels) {
+    free(pixels);
+}
+

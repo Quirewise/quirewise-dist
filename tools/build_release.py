@@ -43,7 +43,7 @@ NATIVE_PACKAGES = ["quirewise-types", "quirewise-core", "quirewise-deflate",
                    "quirewise-ccitt", "quirewise-jpeg", "quirewise-bzip2",
                    "quirewise-jp2",
                    "quirewise-txt", "quirewise-pdf", "quirewise-pdf-view",
-                   "quirewise-pdf-render",
+                   "quirewise-pdf-render", "quirewise-pdf-raster",
                    "quirewise-office", "quirewise-ebook"]
 BRIDGE_PACKAGES = [
     "quirewise-image", "quirewise-data",
@@ -355,7 +355,7 @@ def main() -> int:
             "Description: Quirewise document conversion toolkit\n"
             f"Version: {VERSION}\n"
             "Libs: -L${libdir} -lquirewise_txt -lquirewise_pdf "
-            "-lquirewise_pdf_view -lquirewise_office -lquirewise_ebook -lquirewise_core\n"
+            "-lquirewise_pdf_view -lquirewise_pdf_raster -lquirewise_office -lquirewise_ebook -lquirewise_core\n"
             "Cflags: -I${includedir}\n"
         )
         c_entries["lib/pkgconfig/quirewise.pc"] = pkgconfig.encode("utf-8")
