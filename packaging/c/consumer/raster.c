@@ -31,6 +31,16 @@ int main(int argc, char **argv) {
            image.height, (unsigned long long)image.bytes,
            (unsigned long long)image.ops_skipped, image.truncated);
     qw_pdf_raster_image_free(&image);
+    qw_pdf_raster_options_init(&options);
+    status = qw_pdf_raster_thumbnail(doc, 0u, 64u, 64u, &options, &image);
+    if (status != QW_STATUS_OK) {
+        fprintf(stderr, "thumbnail failed\n");
+        qw_pdf_view_close(doc);
+        return 1;
+    }
+    printf("thumbnail=%dx%d bytes=%llu\n", image.width, image.height,
+           (unsigned long long)image.bytes);
+    qw_pdf_raster_image_free(&image);
     qw_pdf_view_close(doc);
     return 0;
 }

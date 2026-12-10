@@ -112,7 +112,7 @@ def verify_c(artifacts: Path, work: Path) -> None:
         pdf = work / "c-raster.pdf"
         run([cli, "convert", sample, "--to", "pdf", "-o", pdf, "--overwrite"])
         line = run([raster, pdf]).stdout
-        if "raster=" not in line:
+        if "raster=" not in line or "thumbnail=" not in line:
             raise SystemExit(f"unexpected raster output: {line}")
         print("  C SDK raster ok")
     else:
@@ -146,6 +146,11 @@ def verify_python(artifacts: Path, work: Path) -> None:
         "assert vp['width'] == 10 and vp['height'] == 10, vp\n"
         "tr = pdf.rasterize(0, 1.0, allow_truncated=True, max_pixels=8)\n"
         "assert tr['truncated'] and tr['height'] == 1, tr\n"
+        "th = pdf.thumbnail(64, 64)\n"
+        "assert 0 < th['width'] <= 64 and 0 < th['height'] <= 64, th\n"
+        "assert th['bytes'] == th['width'] * th['height'] * 4, th\n"
+        "assert quirewise.status_action(-11) == 'reduce_resource'\n"
+        "assert quirewise.status_action(0) == 'none'\n"
         "pdf.close()\n"
         "print('python ok')\n",
         encoding="utf-8",

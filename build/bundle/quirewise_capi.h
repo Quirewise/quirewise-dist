@@ -130,6 +130,22 @@ QWC_API QwStatus qwc_pdf_raster(void *doc, size_t index,
                                 char **out_error);
 QWC_API void qwc_pdf_raster_free(unsigned char *pixels);
 
+/* Thumbnail: fits the page in max_width x max_height device pixels without
+ * upscaling beyond options->scale. Output contract matches qwc_pdf_raster. */
+QWC_API QwStatus qwc_pdf_thumbnail(void *doc, size_t index,
+                                   unsigned int max_width,
+                                   unsigned int max_height,
+                                   const qwc_pdf_raster_options *options,
+                                   unsigned char **out_pixels, int *out_width,
+                                   int *out_height, size_t *out_bytes,
+                                   size_t *out_ops_skipped, int *out_truncated,
+                                   char **out_error);
+
+/* R12: recommended application action for a status (see QwStatusAction). */
+QWC_API int qwc_status_action(int status);
+/* Stable token for an action, e.g. "reduce_resource". Static storage. */
+QWC_API const char *qwc_status_action_name(int action);
+
 /* Frees a string returned through any `char **` out-parameter. */
 QWC_API void qwc_string_free(char *text);
 

@@ -176,6 +176,26 @@ _lib.qwc_pdf_raster.argtypes = [
 _lib.qwc_pdf_raster_free.restype = None
 _lib.qwc_pdf_raster_free.argtypes = [POINTER(c_ubyte)]
 
+_lib.qwc_pdf_thumbnail.restype = c_int
+_lib.qwc_pdf_thumbnail.argtypes = [
+    c_void_p,
+    c_size_t,
+    c_uint,
+    c_uint,
+    POINTER(RasterOptions),
+    POINTER(POINTER(c_ubyte)),
+    POINTER(c_int),
+    POINTER(c_int),
+    POINTER(c_size_t),
+    POINTER(c_size_t),
+    POINTER(c_int),
+    POINTER(c_char_p),
+]
+_lib.qwc_status_action.restype = c_int
+_lib.qwc_status_action.argtypes = [c_int]
+_lib.qwc_status_action_name.restype = c_char_p
+_lib.qwc_status_action_name.argtypes = [c_int]
+
 
 _TARGET_BY_EXTENSION = {
     ".txt": "txt",
@@ -190,6 +210,12 @@ _TARGET_BY_EXTENSION = {
     ".mobi": "mobi",
     ".azw3": "azw3",
 }
+
+
+def status_action(status: int) -> str:
+    """R12: recommended application action for a QwStatus code."""
+    name = _lib.qwc_status_action_name(_lib.qwc_status_action(int(status)))
+    return name.decode("utf-8") if name else ""
 
 
 def _encode(value: str | None) -> bytes | None:
@@ -399,6 +425,66 @@ class PdfDocument:
         status = _lib.qwc_pdf_raster(
             self._handle,
             c_size_t(index),
+            byref(options),
+            byref(pixels),
+            byref(width),
+            byref(height),
+            byref(size),
+            byref(skipped),
+            byref(truncated),
+            byref(error),
+        )
+        if status != 0:
+            _raise(status, error)
+        data = bytes(string_at(pixels, size.value)) if pixels else b""
+        if pixels:
+            _lib.qwc_pdf_raster_free(pixels)
+        return {
+            "width": int(width.value),
+            "height": int(height.value),
+            "pixels": data,
+            "bytes": int(size.value),
+            "ops_skipped": int(skipped.value),
+            "truncated": bool(truncated.value),
+        }
+
+    def thumbnail(self, max_width: int, max_height: int,
+                  scale: float = 1.0, viewport: tuple | None = None,
+                  max_pixels: int | None = None,
+                  background: int | None = None) -> dict:
+        """RGBA8 thumbnail fitted into max_width x max_height pixels.
+
+        The page is never upscaled beyond `scale` (default 1). Output keys match
+        rasterize().
+        """
+        if max_width <= 0 or max_height <= 0:
+            raise ValueError("max_width and max_height must be positive")
+        options = RasterOptions()
+        _lib.qwc_pdf_raster_options_init(byref(options))
+        if scale > 0.0:
+            options.scale = float(scale)
+        if viewport is not None:
+            if len(viewport) != 4:
+                raise ValueError("viewport must be (x0, y0, x1, y1)")
+            options.has_viewport = 1
+            options.viewport_x0, options.viewport_y0, options.viewport_x1, \
+                options.viewport_y1 = (float(value) for value in viewport)
+        if max_pixels is not None:
+            options.max_pixels = int(max_pixels)
+        if background is not None:
+            options.background = int(background)
+        pixels = POINTER(c_ubyte)()
+        width = c_int(0)
+        height = c_int(0)
+        size = c_size_t(0)
+        skipped = c_size_t(0)
+        truncated = c_int(0)
+        error = c_char_p()
+        status = _lib.qwc_pdf_thumbnail(
+            self._handle,
+            c_size_t(0),
+            c_uint(int(max_width)),
+            c_uint(int(max_height)),
             byref(options),
             byref(pixels),
             byref(width),

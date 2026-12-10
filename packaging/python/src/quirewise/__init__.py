@@ -21,6 +21,7 @@ from ._native import (
     open_pdf,
     providers,
     read,
+    status_action,
     version,
 )
 
@@ -33,6 +34,7 @@ __all__ = [
     "open_pdf",
     "providers",
     "read",
+    "status_action",
     "version",
 ]
 
