@@ -102,14 +102,32 @@ QWC_API QwStatus qwc_pdf_page_info(void *doc, size_t index, double *out_media,
 QWC_API QwStatus qwc_pdf_page_text_json(void *doc, size_t index,
                                         char **out_json, char **out_error);
 
+/* Raster options. `qwc_pdf_raster_options_init` fills the defaults
+ * (scale 1, page CropBox, opaque white background, 4096x4096 budget). */
+typedef struct qwc_pdf_raster_options {
+    size_t struct_size;
+    double scale;
+    int has_viewport;
+    double viewport_x0;
+    double viewport_y0;
+    double viewport_x1;
+    double viewport_y1;
+    int allow_truncated;
+    unsigned long long max_pixels;
+    unsigned int background; /* 0xAABBGGRR */
+} qwc_pdf_raster_options;
+
+QWC_API void qwc_pdf_raster_options_init(qwc_pdf_raster_options *options);
+
 /* Rasterizes a page into RGBA8 (top-down, 4 bytes per pixel). The pixel buffer
- * is malloc-owned: release it with qwc_pdf_raster_free(). `scale` <= 0 means 1. */
-QWC_API QwStatus qwc_pdf_raster_page(void *doc, size_t index, double scale,
-                                     unsigned char **out_pixels,
-                                     int *out_width, int *out_height,
-                                     size_t *out_bytes,
-                                     size_t *out_ops_skipped,
-                                     char **out_error);
+ * is malloc-owned: release it with qwc_pdf_raster_free(). `truncated` reports
+ * that the pixel budget clipped the extent (allow_truncated). */
+QWC_API QwStatus qwc_pdf_raster(void *doc, size_t index,
+                                const qwc_pdf_raster_options *options,
+                                unsigned char **out_pixels, int *out_width,
+                                int *out_height, size_t *out_bytes,
+                                size_t *out_ops_skipped, int *out_truncated,
+                                char **out_error);
 QWC_API void qwc_pdf_raster_free(unsigned char *pixels);
 
 /* Frees a string returned through any `char **` out-parameter. */

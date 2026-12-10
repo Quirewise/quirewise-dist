@@ -15,6 +15,8 @@ from ctypes import (
     c_long,
     c_size_t,
     c_ubyte,
+    c_uint,
+    c_ulonglong,
     c_void_p,
     string_at,
 )
@@ -141,16 +143,34 @@ _lib.qwc_pdf_page_text_json.argtypes = [
     POINTER(c_char_p),
     POINTER(c_char_p),
 ]
-_lib.qwc_pdf_raster_page.restype = c_int
-_lib.qwc_pdf_raster_page.argtypes = [
+class RasterOptions(ctypes.Structure):
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("scale", c_double),
+        ("has_viewport", c_int),
+        ("viewport_x0", c_double),
+        ("viewport_y0", c_double),
+        ("viewport_x1", c_double),
+        ("viewport_y1", c_double),
+        ("allow_truncated", c_int),
+        ("max_pixels", c_ulonglong),
+        ("background", c_uint),
+    ]
+
+
+_lib.qwc_pdf_raster_options_init.restype = None
+_lib.qwc_pdf_raster_options_init.argtypes = [POINTER(RasterOptions)]
+_lib.qwc_pdf_raster.restype = c_int
+_lib.qwc_pdf_raster.argtypes = [
     c_void_p,
     c_size_t,
-    c_double,
+    POINTER(RasterOptions),
     POINTER(POINTER(c_ubyte)),
     POINTER(c_int),
     POINTER(c_int),
     POINTER(c_size_t),
     POINTER(c_size_t),
+    POINTER(c_int),
     POINTER(c_char_p),
 ]
 _lib.qwc_pdf_raster_free.restype = None
@@ -344,23 +364,48 @@ class PdfDocument:
             _raise(status, error)
 
 
-    def rasterize(self, index: int = 0, scale: float = 1.0) -> dict:
-        """RGBA8 raster of page `index` (top-down, 4 bytes per pixel)."""
+    def rasterize(self, index: int = 0, scale: float = 1.0,
+                  viewport: tuple | None = None,
+                  allow_truncated: bool = False,
+                  max_pixels: int | None = None,
+                  background: int | None = None) -> dict:
+        """RGBA8 raster of page `index` (top-down, 4 bytes per pixel).
+
+        `viewport` is an optional page-space (x0, y0, x1, y1) rectangle;
+        `allow_truncated` clips to `max_pixels` instead of failing.
+        """
+        options = RasterOptions()
+        _lib.qwc_pdf_raster_options_init(byref(options))
+        if scale > 0.0:
+            options.scale = float(scale)
+        if viewport is not None:
+            if len(viewport) != 4:
+                raise ValueError("viewport must be (x0, y0, x1, y1)")
+            options.has_viewport = 1
+            options.viewport_x0, options.viewport_y0, options.viewport_x1, \
+                options.viewport_y1 = (float(value) for value in viewport)
+        options.allow_truncated = 1 if allow_truncated else 0
+        if max_pixels is not None:
+            options.max_pixels = int(max_pixels)
+        if background is not None:
+            options.background = int(background)
         pixels = POINTER(c_ubyte)()
         width = c_int(0)
         height = c_int(0)
         size = c_size_t(0)
         skipped = c_size_t(0)
+        truncated = c_int(0)
         error = c_char_p()
-        status = _lib.qwc_pdf_raster_page(
+        status = _lib.qwc_pdf_raster(
             self._handle,
             c_size_t(index),
-            c_double(scale),
+            byref(options),
             byref(pixels),
             byref(width),
             byref(height),
             byref(size),
             byref(skipped),
+            byref(truncated),
             byref(error),
         )
         if status != 0:
@@ -374,6 +419,7 @@ class PdfDocument:
             "pixels": data,
             "bytes": int(size.value),
             "ops_skipped": int(skipped.value),
+            "truncated": bool(truncated.value),
         }
 
     def page_info(self, index: int) -> dict:

@@ -142,6 +142,10 @@ def verify_python(artifacts: Path, work: Path) -> None:
         "assert page['width'] > 0 and page['height'] > 0, page\n"
         "assert len(page['pixels']) == page['bytes'], page\n"
         "assert page['bytes'] == page['width'] * page['height'] * 4, page\n"
+        "vp = pdf.rasterize(0, 1.0, viewport=(0, 0, 10, 10))\n"
+        "assert vp['width'] == 10 and vp['height'] == 10, vp\n"
+        "tr = pdf.rasterize(0, 1.0, allow_truncated=True, max_pixels=8)\n"
+        "assert tr['truncated'] and tr['height'] == 1, tr\n"
         "pdf.close()\n"
         "print('python ok')\n",
         encoding="utf-8",

@@ -35,7 +35,7 @@
 #  define QUIREWISE_PRODUCT_VERSION "0.5.0"
 #endif
 
-#define QWC_API_VERSION 1
+#define QWC_API_VERSION 2
 
 static char *qwc_strdup(const char *text) {
     size_t length;
@@ -581,11 +581,21 @@ void qwc_string_free(char *text) {
     free(text);
 }
 
-QwStatus qwc_pdf_raster_page(void *doc, size_t index, double scale,
-                             unsigned char **out_pixels, int *out_width,
-                             int *out_height, size_t *out_bytes,
-                             size_t *out_ops_skipped, char **out_error) {
-    QwPdfRasterOptions options;
+void qwc_pdf_raster_options_init(qwc_pdf_raster_options *options) {
+    if (options == NULL) return;
+    memset(options, 0, sizeof(*options));
+    options->struct_size = sizeof(*options);
+    options->scale = 1.0;
+    options->background = 0xFFFFFFFFu;
+}
+
+QwStatus qwc_pdf_raster(void *doc, size_t index,
+                        const qwc_pdf_raster_options *options,
+                        unsigned char **out_pixels, int *out_width,
+                        int *out_height, size_t *out_bytes,
+                        size_t *out_ops_skipped, int *out_truncated,
+                        char **out_error) {
+    QwPdfRasterOptions defaults;
     QwPdfRasterImage image;
     QwStatus status;
 
@@ -600,6 +610,9 @@ QwStatus qwc_pdf_raster_page(void *doc, size_t index, double scale,
     if (out_ops_skipped != NULL) {
         *out_ops_skipped = 0u;
     }
+    if (out_truncated != NULL) {
+        *out_truncated = 0;
+    }
     if (out_error != NULL) {
         *out_error = NULL;
     }
@@ -609,12 +622,24 @@ QwStatus qwc_pdf_raster_page(void *doc, size_t index, double scale,
         }
         return QW_STATUS_ERR_INVALID_ARGUMENT;
     }
-    qw_pdf_raster_options_init(&options);
-    if (scale > 0.0) {
-        options.scale = scale;
+    qw_pdf_raster_options_init(&defaults);
+    if (options != NULL) {
+        defaults.scale = options->scale > 0.0 ? options->scale : 1.0;
+        defaults.has_viewport = options->has_viewport;
+        defaults.viewport_x0 = options->viewport_x0;
+        defaults.viewport_y0 = options->viewport_y0;
+        defaults.viewport_x1 = options->viewport_x1;
+        defaults.viewport_y1 = options->viewport_y1;
+        defaults.allow_truncated = options->allow_truncated;
+        if (options->max_pixels != 0u) {
+            defaults.max_pixels = (size_t)options->max_pixels;
+        }
+        if (options->background != 0u) {
+            defaults.background = options->background;
+        }
     }
     memset(&image, 0, sizeof(image));
-    status = qw_pdf_raster_page((const QwPdfViewDoc *)doc, index, &options,
+    status = qw_pdf_raster_page((const QwPdfViewDoc *)doc, index, &defaults,
                                 &image);
     if (status != QW_STATUS_OK) {
         if (out_error != NULL) {
@@ -631,6 +656,9 @@ QwStatus qwc_pdf_raster_page(void *doc, size_t index, double scale,
     *out_bytes = image.bytes;
     if (out_ops_skipped != NULL) {
         *out_ops_skipped = image.ops_skipped;
+    }
+    if (out_truncated != NULL) {
+        *out_truncated = image.truncated;
     }
     image.pixels = NULL;
     qw_pdf_raster_image_free(&image);
