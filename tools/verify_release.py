@@ -40,7 +40,11 @@ def run(command, cwd=None, check=True):
 def extract(archive: Path, destination: Path) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(archive) as handle:
-        handle.extractall(destination)
+        for info in handle.infolist():
+            path = Path(handle.extract(info, destination))
+            mode = (info.external_attr >> 16) & 0o777
+            if os.name != "nt" and not info.is_dir() and mode:
+                os.chmod(path, mode)
 
 
 def one(directory: Path, pattern: str) -> Path:
