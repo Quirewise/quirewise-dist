@@ -193,7 +193,9 @@ def write_zip(target: Path, entries: dict[str, bytes]) -> None:
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name in sorted(entries):
             info = zipfile.ZipInfo(name, date_time=FIXED_DATE)
-            info.external_attr = (stat.S_IFREG | 0o644) << 16
+            executable = name == "quirewise" or name.endswith("/quirewise")
+            info.external_attr = (stat.S_IFREG |
+                                  (0o755 if executable else 0o644)) << 16
             info.compress_type = zipfile.ZIP_DEFLATED
             archive.writestr(info, entries[name])
 
