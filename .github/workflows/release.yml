@@ -108,3 +108,87 @@ jobs:
         with:
           name: quirewise-release
           path: dist/
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      WORKSPACE_TOKEN: ${{ secrets.WORKSPACE_TOKEN }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade build wheel "setuptools>=68"
+          sudo apt-get update
+          sudo apt-get install -y ninja-build unzip
+
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+
+      - name: Checkout workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          clone_repo() {
+            repo="$1"
+            dest="$2"
+            if [ -d "$dest" ]; then return 0; fi
+            if [ -n "${WORKSPACE_TOKEN:-}" ]; then
+              if git clone --depth 1 "https://x-access-token:${WORKSPACE_TOKEN}@github.com/${OWNER}/${repo}.git" "$dest"; then
+                return 0
+              fi
+              rm -rf "$dest"
+            fi
+            if git clone --depth 1 "https://github.com/${OWNER}/${repo}.git" "$dest"; then
+              return 0
+            fi
+            echo "warning: cannot clone ${repo}; skipping it" >&2
+            rm -rf "$dest"
+            return 0
+          }
+          clone_repo quirewise-workspace ../Quirewise
+          mkdir -p ../Quirewise/libraries
+          for repo in quirewise-types quirewise-core quirewise-deflate quirewise-lzma \
+                      quirewise-crypto quirewise-charset quirewise-jbig2 quirewise-png \
+                      quirewise-ccitt quirewise-jpeg quirewise-bzip2 quirewise-jp2 \
+                      quirewise-txt quirewise-pdf quirewise-pdf-view quirewise-pdf-render quirewise-pdf-raster \
+                      quirewise-office quirewise-ebook quirewise-image quirewise-page quirewise-pdg \
+                      quirewise-archive quirewise-data quirewise-vector quirewise-media \
+                      quirewise-xps quirewise-cli quirewise-conformance; do
+            clone_repo "${repo}" "../Quirewise/libraries/${repo}"
+          done
+
+      - name: Build native flavor (linux-x64)
+        run: |
+          python tools/build_release.py --workspace ../Quirewise --flavor native \
+            --zig-target x86_64-linux-gnu --platform linux-x64 --skip-tests
+
+      - name: CLI smoke
+        run: |
+          set -euo pipefail
+          version="$(cat VERSION)"
+          mkdir -p smoke
+          unzip -q "dist/${version}/linux-x64/cli/quirewise-${version}-linux-x64.zip" -d smoke
+          cli="$(find smoke -name quirewise -type f | head -n 1)"
+          test -n "$cli"
+          "$cli" --version
+          printf 'hello linux release\n' > smoke/sample.txt
+          "$cli" convert smoke/sample.txt --to pdf -o smoke/out.pdf --overwrite
+          test -s smoke/out.pdf
+
+      - name: Verify release
+        run: |
+          version="$(cat VERSION)"
+          python tools/verify_release.py --artifacts "dist/${version}/linux-x64"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quirewise-release-linux
+          path: dist/
