@@ -31,6 +31,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+from release_python import ensure_python, select_python
+
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 # Reproducible wheels: fixed archive timestamps and hash seed.
@@ -237,6 +239,7 @@ def merge_archives(output: Path, libraries: list[Path], workdir: Path) -> None:
 
 
 def main() -> int:
+    ensure_python(str(Path(__file__)), sys.argv[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path,
                         default=ROOT.parent / "Quirewise")
@@ -388,7 +391,7 @@ def main() -> int:
                                             else dll.name))
             wheel_env = os.environ.copy()
             wheel_env["QUIREWISE_WHEEL_PLATFORM"] = info["wheel_platform"]
-            run([sys.executable, "-m", "build", "--wheel", "--no-isolation"],
+            run(select_python() + ["-m", "build", "--wheel", "--no-isolation"],
                 cwd=python_stage, env=wheel_env)
             wheels = sorted((python_stage / "dist").glob("*.whl"))
             if not wheels:

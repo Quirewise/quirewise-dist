@@ -25,6 +25,8 @@ import venv
 import zipfile
 from pathlib import Path
 
+from release_python import ensure_python, select_python
+
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
@@ -178,6 +180,7 @@ def verify_zig(artifacts: Path, work: Path) -> bool:
 
 
 def main() -> int:
+    ensure_python(str(Path(__file__)), sys.argv[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifacts", type=Path, required=True,
                         help="dist/<version>/<platform> directory")
