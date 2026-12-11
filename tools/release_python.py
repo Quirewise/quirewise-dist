@@ -26,7 +26,7 @@ def select_python() -> list[str]:
         if launcher:
             try:
                 probe = subprocess.run(
-                    [launcher, "-3.13", "-c", "import build, venv, ensurepip"],
+                    [launcher, "-3.13", "-c", "import build, venv, ensurepip, sys; sys.exit(0 if build.__file__ else 1)"],
                     capture_output=True,
                 )
                 if probe.returncode == 0:

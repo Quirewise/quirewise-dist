@@ -391,7 +391,7 @@ def main() -> int:
                                             else dll.name))
             wheel_env = os.environ.copy()
             wheel_env["QUIREWISE_WHEEL_PLATFORM"] = info["wheel_platform"]
-            run(select_python() + ["-m", "build", "--wheel", "--no-isolation"],
+            run([sys.executable, "-m", "build", "--wheel", "--no-isolation"],
                 cwd=python_stage, env=wheel_env)
             wheels = sorted((python_stage / "dist").glob("*.whl"))
             if not wheels:
