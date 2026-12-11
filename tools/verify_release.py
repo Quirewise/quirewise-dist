@@ -33,8 +33,16 @@ VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 def run(command, cwd=None, check=True):
     print("+", " ".join(str(part) for part in command))
-    return subprocess.run([str(part) for part in command], cwd=cwd, check=check,
-                          text=True, capture_output=True)
+    completed = subprocess.run([str(part) for part in command], cwd=cwd,
+                               text=True, capture_output=True)
+    if check and completed.returncode != 0:
+        if completed.stdout:
+            print(completed.stdout)
+        if completed.stderr:
+            print(completed.stderr, file=sys.stderr)
+        raise SystemExit(f"command failed ({completed.returncode}): "
+                         f"{completed.args}")
+    return completed
 
 
 def extract(archive: Path, destination: Path) -> None:
