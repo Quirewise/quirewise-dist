@@ -226,10 +226,18 @@ def find_ar() -> str:
 
 
 def merge_archives(output: Path, libraries: list[Path], workdir: Path) -> None:
-    """Merges static archives into one archive with a GNU ar MRI script."""
+    """Merges static archives into one archive (libtool on macOS)."""
     output = output.resolve()
     libraries = [library.resolve() for library in libraries]
     workdir = workdir.resolve()
+    if sys.platform == "darwin":
+        workdir.mkdir(parents=True, exist_ok=True)
+        if output.exists():
+            output.unlink()
+        subprocess.run(["xcrun", "libtool", "-static", "-o", str(output)]
+                       + [str(library) for library in libraries],
+                       check=True, cwd=workdir)
+        return
     workdir.mkdir(parents=True, exist_ok=True)
     script_path = workdir / "merge.mri"
     lines = [f"create {output.as_posix()}"]
