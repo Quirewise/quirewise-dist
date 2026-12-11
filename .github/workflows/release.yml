@@ -5,6 +5,12 @@ name: release-build
 
 on:
   workflow_dispatch:
+    inputs:
+      flavor:
+        description: "Artifact flavor to build and verify"
+        type: choice
+        options: [both, native, full]
+        default: both
   push:
     tags:
       - "v*"
@@ -70,24 +76,26 @@ jobs:
           done
 
       - name: Build native flavor
+        if: (github.event_name != 'workflow_dispatch' || inputs.flavor != 'full')
         run: |
           python tools/build_release.py --workspace ..\Quirewise --flavor native `
             --zig-target x86_64-windows-gnu --platform win-x64 --skip-tests
 
       - name: Build full flavor
-        if: env.HAS_TOKEN == 'true'
+        if: env.HAS_TOKEN == 'true' && (github.event_name != 'workflow_dispatch' || inputs.flavor != 'native')
         run: |
           python tools/build_release.py --workspace ..\Quirewise --flavor full `
             --zig-target x86_64-windows-gnu --platform win-x64 --skip-tests
 
       - name: Verify native
+        if: (github.event_name != 'workflow_dispatch' || inputs.flavor != 'full')
         shell: pwsh
         run: |
           $version = (Get-Content VERSION -Raw).Trim()
           python tools/verify_release.py --artifacts "dist\$version\win-x64"
 
       - name: Verify full
-        if: env.HAS_TOKEN == 'true'
+        if: env.HAS_TOKEN == 'true' && (github.event_name != 'workflow_dispatch' || inputs.flavor != 'native')
         shell: pwsh
         run: |
           $version = (Get-Content VERSION -Raw).Trim()
