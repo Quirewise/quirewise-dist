@@ -177,8 +177,12 @@ def wheel_platform() -> str:
     if tag.startswith("win"):
         return "win_amd64" if tag.endswith("x64") else "win32"
     if tag.startswith("macos"):
-        return "macosx_11_0_arm64" if tag.endswith("arm64") else "macosx_10_9_x86_64"
-    return "manylinux_2_28_x86_64" if tag.endswith("x64") else "linux_x86_64"
+        return ("macosx_11_0_arm64" if tag.endswith("arm64")
+                else "macosx_10_9_x86_64")
+    arch = tag.split("-", 1)[1]
+    suffix = {"x64": "x86_64", "arm64": "aarch64", "armv7": "armv7l",
+              "riscv64": "riscv64"}.get(arch, arch)
+    return f"manylinux_2_28_{suffix}"
 
 
 def sha256(path: Path) -> str:
