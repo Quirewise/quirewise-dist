@@ -440,6 +440,7 @@ def main() -> int:
         path for path in sorted(output.rglob("*"))
         if path.is_file() and path.name not in
         {"SHA256SUMS", "manifest.json", "sbom.cdx.json", "publish-plan.json"}
+        and (full or path.relative_to(output).parts[0] != "full")
     ]
     sums_lines = [f"{sha256(path)}  {path.relative_to(output).as_posix()}\n"
                   for path in artifacts]
