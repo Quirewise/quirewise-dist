@@ -28,6 +28,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import re
 import zipfile
 from pathlib import Path
 
@@ -288,6 +289,8 @@ def main() -> int:
           f"{', zig ' + args.zig_target if args.zig_target else ''}"
           f"{', cross' if cross else ''}) -> {output}")
     build_dir.mkdir(parents=True, exist_ok=True)
+    if output.exists():
+        shutil.rmtree(output)
     output.mkdir(parents=True, exist_ok=True)
 
     # ---------------------------------------------------------------- build --
@@ -385,6 +388,11 @@ def main() -> int:
             if python_stage.exists():
                 shutil.rmtree(python_stage)
             shutil.copytree(ROOT / "packaging" / "python", python_stage)
+            pyproject = python_stage / "pyproject.toml"
+            text = pyproject.read_text(encoding="utf-8")
+            text = re.sub(r'^version = "[^"]+"',
+                          f'version = "{VERSION}"', text, count=1, flags=re.M)
+            pyproject.write_text(text, encoding="utf-8")
             for junk in ("dist", "build", "__pycache__"):
                 for path in python_stage.rglob(junk):
                     shutil.rmtree(path, ignore_errors=True)
