@@ -24,7 +24,11 @@
 #    define QWC_API __declspec(dllimport)
 #  endif
 #else
-#  define QWC_API
+#  if defined(__GNUC__)
+#    define QWC_API __attribute__((visibility("default")))
+#  else
+#    define QWC_API
+#  endif
 #endif
 
 #ifdef __cplusplus
