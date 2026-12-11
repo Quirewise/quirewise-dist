@@ -68,7 +68,7 @@ def run(command: list[str], cwd: Path | None = None, input_text: str | None = No
 def platform_tag() -> str:
     system = host_platform.system().lower()
     machine = host_platform.machine().lower()
-    arch = "x64" if machine in ("amd64", "x86_64") else machine
+    arch = _normalize_arch(machine)
     if system == "windows":
         return f"win-{arch}"
     if system == "darwin":
