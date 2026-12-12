@@ -54,9 +54,9 @@ qw_add_package(JP2 quirewise-jp2)
 qw_add_package(PNG quirewise-png)
 qw_add_package(TXT quirewise-txt)
 qw_add_package(PDF quirewise-pdf)
-qw_add_package(PDFVIEW quirewise-pdf-view)
-qw_add_package(PDFRENDER quirewise-pdf-render)
-qw_add_package(PDFRASTER quirewise-pdf-raster)
+# view + render + raster are one repository and one version axis now;
+# the umbrella CMakeLists wires the three components internally.
+qw_add_package(PDFSDK quirewise-pdf-sdk)
 qw_add_package(DATA quirewise-data)
 qw_add_package(ARCHIVE quirewise-archive)
 if(QUIREWISE_FLAVOR STREQUAL "full")
@@ -139,8 +139,8 @@ if(BUILD_TESTING AND TARGET quirewise_capi_static)
     target_link_libraries(quirewise_c_api_pdf_test PRIVATE quirewise_capi_static Quirewise::Types)
     add_test(NAME quirewise_c_api_pdf_test
         COMMAND quirewise_c_api_pdf_test
-                "${QUIREWISE_WORKSPACE}/libraries/quirewise-pdf-view/tests/data/pdf/cropbox.pdf"
-                "${QUIREWISE_WORKSPACE}/libraries/quirewise-pdf-view/tests/data/pdf/encrypted-rc4.pdf")
+                "${QUIREWISE_WORKSPACE}/libraries/quirewise-pdf-sdk/view/tests/data/pdf/cropbox.pdf"
+                "${QUIREWISE_WORKSPACE}/libraries/quirewise-pdf-sdk/view/tests/data/pdf/encrypted-rc4.pdf")
 endif()
 
 add_executable(quirewise_c_api_example "${QUIREWISE_DIST_ROOT}/packaging/c/example.c")

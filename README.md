@@ -13,7 +13,7 @@ CLI) and publishes convenience packages:
 | Zig package | `build.zig`, `src/quirewise.zig`, header and a merged `lib/quirewise_capi.a` |
 | Evidence | `SHA256SUMS`, `manifest.json`, CycloneDX `sbom.cdx.json` |
 
-The full workspace (63 providers) is the *full flavor*, built from the 17
+The full workspace (63 providers) is the *full flavor*, built from the 27
 source packages. The package inventory is in
 [`docs/FULL_FLAVOR.md`](docs/FULL_FLAVOR.md).
 
@@ -34,7 +34,7 @@ source packages. The package inventory is in
 - CMake ≥ 3.21, Ninja, Python ≥ 3.9 with `build` and `wheel`, and Zig 0.16+.
 - Zig is the C compiler for release builds (`--zig-target`); a host
   `ar` is only needed for the merged Zig archive.
-- A Quirewise source workspace with the 29 source packages (no legacy tree,
+- A Quirewise source workspace with the 27 source packages (no legacy tree,
   no vendor directory). The full flavor additionally needs `quirewise-pdg`.
 
 ## Build
@@ -106,7 +106,7 @@ remote is configured.
 python tools/build_full_dev.py --workspace ..\Quirewise
 ```
 
-Builds a 63-provider CLI from the 29 source packages. No legacy or
+Builds a 63-provider CLI from the 27 source packages. No legacy or
 vendored tree is used. The packaged full release is produced by
 `build_release.py --flavor full`; the remaining full gap is cross-platform CI. See [`docs/FULL_FLAVOR.md`](docs/FULL_FLAVOR.md).
 
