@@ -1,12 +1,14 @@
 # 发布流程
 
-> 当前状态：本地仓库，**未配置远端**。发布只做构建、验证与 dry-run 清单。
+> 当前状态：远端 `https://github.com/Quirewise/quirewise-dist`；`v*` tag 触发
+> `release-build`（Windows native/full + 8 个 CLI 目标）与 `zig-release`
+> （linux/linux-arm64/macos 交叉编译），并创建 GitHub Release。
 
 ## 1. 前置
 
 - 源工作区干净（各嵌套仓库提交完成）；
 - 工具链满足 `README.md` 的要求（CMake、Ninja、C 编译器、Python + build、
-  Zig 0.16、`ar`）；
+  Zig 0.16+、`ar`）；
 - `VERSION` 与源工作区包版本一致。
 
 ## 2. 构建
@@ -24,7 +26,7 @@ python tools/build_release.py --workspace ..\Quirewise
 ## 3. 验证
 
 ```powershell
-python tools/verify_release.py --artifacts dist\0.5.0\win-x64
+python tools/verify_release.py --artifacts dist\<version>\win-x64
 ```
 
 验证是发布门槛：CLI 运行与转换、C consumer 编译、wheel 安装调用、
@@ -33,7 +35,7 @@ Zig 包测试。任一失败即阻断。
 ## 4. 发布 dry-run
 
 ```powershell
-python tools/publish.py --artifacts dist\0.5.0\win-x64 --dry-run
+python tools/publish.py --artifacts dist\<version>\win-x64 --dry-run
 ```
 
 它会核对 `manifest.json`、`SHA256SUMS` 和每个产物的哈希/大小，生成

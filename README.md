@@ -23,7 +23,7 @@ source packages. The package inventory is in
   builds native/full artifacts on Windows; `zig-release` cross-compiles the
   native CLI for Linux x86_64/aarch64/armv7/riscv64, Windows x86_64/aarch64 and
   macOS x86_64, and creates the GitHub Release on a `v*` tag.
-- `VERSION` is **0.9.0**. Native CLI builds use Zig 0.16 as the C compiler
+- `VERSION` is **0.14.1**. Native CLI builds use Zig as the C compiler
   (`zig cc`), so no host C toolchain is required for the cross targets. The full
   63-provider flavor is built for Windows x64 with the private PDG package.
 - The Windows x64 native/full payloads (CLI, C SDK, Python wheel, Zig package)
@@ -31,10 +31,10 @@ source packages. The package inventory is in
 
 ## Prerequisites
 
-- CMake ≥ 3.21, Ninja, Python ≥ 3.9 with `build` and `wheel`, and Zig 0.16.
+- CMake ≥ 3.21, Ninja, Python ≥ 3.9 with `build` and `wheel`, and Zig 0.16+.
 - Zig is the C compiler for release builds (`--zig-target`); a host
   `ar` is only needed for the merged Zig archive.
-- A Quirewise source workspace with the 16 absorbed packages (no legacy tree,
+- A Quirewise source workspace with the 29 source packages (no legacy tree,
   no vendor directory). The full flavor additionally needs `quirewise-pdg`.
 
 ## Build
@@ -74,7 +74,7 @@ Useful flags:
 ## Verify
 
 ```powershell
-python tools/verify_release.py --artifacts dist\0.9.0\win-x64
+python tools/verify_release.py --artifacts dist\0.14.1\win-x64
 ```
 
 The verifier treats each artifact as a user would: it runs the CLI, builds the
@@ -84,7 +84,7 @@ environment and runs `zig build test`.
 ## Publish (dry-run)
 
 ```powershell
-python tools/publish.py --artifacts dist\0.9.0\win-x64 --dry-run
+python tools/publish.py --artifacts dist\0.14.1\win-x64 --dry-run
 ```
 
 It validates `manifest.json`/`SHA256SUMS`, then writes `publish-plan.json`
@@ -106,7 +106,7 @@ remote is configured.
 python tools/build_full_dev.py --workspace ..\Quirewise
 ```
 
-Builds a 63-provider CLI from the 16 absorbed source packages. No legacy or
+Builds a 63-provider CLI from the 29 source packages. No legacy or
 vendored tree is used. The packaged full release is produced by
 `build_release.py --flavor full`; the remaining full gap is cross-platform CI. See [`docs/FULL_FLAVOR.md`](docs/FULL_FLAVOR.md).
 
